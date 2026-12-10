@@ -13,11 +13,27 @@ namespace At_the_Bottom.ViewModels
         public bool IsPlayer => Model is Player;
 
         private bool isVisible = true;
+
         public bool IsVisible
         {
             get => isVisible;
             private set => SetProperty(ref isVisible, value);
         }
+
+        public string? SpritePath => Model switch
+        {
+            Player => "pack://application:,,,/Assets/Sprites/kael_front.png",
+
+            Monster { Symbol: 's' } =>
+                "pack://application:,,,/Assets/Sprites/skeleton.png",
+
+            Monster { Symbol: 'g' } =>
+                "pack://application:,,,/Assets/Sprites/goblin.png",
+
+            _ => null
+        };
+
+        public bool HasSprite => SpritePath != null;
         public void SetVisible(bool visible)
         {
             IsVisible = visible;

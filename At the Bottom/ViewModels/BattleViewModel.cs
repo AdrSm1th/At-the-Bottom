@@ -37,6 +37,7 @@ namespace At_the_Bottom.ViewModels
             EnemyIntent.NormalAttack => "Обычная атака",
             EnemyIntent.HeavyAttack => "Мощная атака (x2)",
             EnemyIntent.Rest => "Передышка",
+            EnemyIntent.Steal => "Гоблин что-то задумал!!!",
             _ => "Неизвестно"
         };
 
@@ -70,16 +71,27 @@ namespace At_the_Bottom.ViewModels
             CounterAttackReady = false;
         }
 
+
         public void AdvanceIntent()
         {
-            CurrentIntent = CurrentIntent switch
+            if (Enemy.Symbol == 'g' &&
+                Random.Shared.Next(100) < 60)
             {
-                EnemyIntent.NormalAttack => EnemyIntent.HeavyAttack,
-                EnemyIntent.HeavyAttack => EnemyIntent.Rest,
-                EnemyIntent.Rest => EnemyIntent.NormalAttack,
-                _ => EnemyIntent.NormalAttack
-            };
+                CurrentIntent = EnemyIntent.Steal;
+            }
+            else
+            {
+                CurrentIntent = CurrentIntent switch
+                {
+                    EnemyIntent.NormalAttack => EnemyIntent.HeavyAttack,
+                    EnemyIntent.HeavyAttack => EnemyIntent.Rest,
+                    _ => EnemyIntent.NormalAttack
+                };
+            }
+
+            OnPropertyChanged(nameof(EnemyIntentText));
         }
+
         public void AddLog(string message)
         {
             BattleLog.Insert(0, message);

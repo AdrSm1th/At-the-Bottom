@@ -3,84 +3,86 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:converters="clr-namespace:At_the_Bottom.Converters"
         xmlns:views="clr-namespace:At_the_Bottom.Views"
-        Title="At the Bottom" 
-        Height="600" Width="800"
+        Title="At the Bottom"
+        Height="600"
+        Width="800"
         PreviewKeyDown="Window_PreviewKeyDown"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
-    
+
 
     <Window.Resources>
-        <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush"/>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </Window.Resources>
 
     <Grid Background="Black">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0"
-            Background="#252D38"
-            Padding="12">
+                Background="#252D38"
+                Padding="12">
 
             <StackPanel Orientation="Horizontal"
-            VerticalAlignment="Center">
+                        VerticalAlignment="Center">
 
                 <TextBlock Text="Каэль"
-                Foreground="White"
-                FontSize="18"
-                Margin="0,0,20,0"/>
+                           Foreground="White"
+                           FontSize="18"
+                           Margin="0,0,20,0" />
 
                 <TextBlock Text="{Binding PlayerHealth,
                 StringFormat='HP: {0}'}"
-                Foreground="White"/>
+                           Foreground="White" />
 
                 <ProgressBar Width="100"
-                    Height="15"
-                    Margin="8,0,20,0"
-                    Maximum="{Binding PlayerMaxHealth}"
-                    Value="{Binding PlayerHealth,
-                            Mode=OneWay}"/>
+                             Height="15"
+                             Margin="8,0,20,0"
+                             Maximum="{Binding PlayerMaxHealth}"
+                             Value="{Binding PlayerHealth,
+                            Mode=OneWay}" />
 
                 <TextBlock Text="{Binding PlayerLevel,
                     StringFormat='Уровень: {0}'}"
-                    Foreground="White"
-                    Margin="0,0,20,0"/>
+                           Foreground="White"
+                           Margin="0,0,20,0" />
 
                 <TextBlock Text="{Binding PlayerExperience,
                     StringFormat='XP: {0}'}"
-                    Foreground="White"/>
+                           Foreground="White" />
 
                 <ProgressBar Width="100"
-                    Height="15"
-                    Margin="8,0,20,0"
-                    Maximum="{Binding PlayerExperienceToNextLevel}"
-                    Value="{Binding PlayerExperience,
-                            Mode=OneWay}"/>
+                             Height="15"
+                             Margin="8,0,20,0"
+                             Maximum="{Binding PlayerExperienceToNextLevel}"
+                             Value="{Binding PlayerExperience,
+                            Mode=OneWay}" />
 
 
                 <TextBlock Text="{Binding PlayerGold,
                     StringFormat='Золото: {0}'}"
-                    Foreground="Gold"/>
+                           Foreground="Gold" />
 
                 <TextBlock Text="{Binding PlayerPotions,
                     StringFormat='Зелья: {0}'}"
-                    Foreground="LightGreen"
-                    Margin="20,0,0,0"/>
+                           Foreground="LightGreen"
+                           Margin="20,0,0,0" />
 
                 <TextBlock Text="{Binding FloorNumber,
                    StringFormat='Этаж: {0}'}"
-                   Foreground="LightBlue"
-                   Margin="20,0,0,0"/>
+                           Foreground="LightBlue"
+                           Margin="20,0,0,0" />
 
             </StackPanel>
         </Border>
 
         <Viewbox Grid.Row="1"
-         Stretch="Uniform"
-         RenderOptions.EdgeMode="Aliased">
+                 Stretch="Uniform"
+                 RenderOptions.BitmapScalingMode="NearestNeighbor"
+                 RenderOptions.EdgeMode="Aliased">
 
             <Grid Width="{Binding CanvasWidth}"
                   Height="{Binding CanvasHeight}"
@@ -90,8 +92,10 @@
                 <ItemsControl ItemsSource="{Binding Tiles}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
-                            <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
+                            <Setter Property="Canvas.Left"
+                                    Value="{Binding PixelLeft}" />
+                            <Setter Property="Canvas.Top"
+                                    Value="{Binding PixelTop}" />
                         </Style>
                     </ItemsControl.ItemContainerStyle>
 
@@ -100,14 +104,12 @@
                             <Grid Width="{Binding Size}"
                                   Height="{Binding Size}">
 
-                                <Rectangle
-                                     Fill="{Binding Type,
-                                     Converter={StaticResource TileTypeToBrush}}"/>
+                                <Rectangle Fill="{Binding Type,
+                                     Converter={StaticResource TileTypeToBrush}}" />
 
-                                <Rectangle
-                                    Fill="Black"
-                                    Opacity="{Binding FogOpacity}"
-                                    IsHitTestVisible="False"/>
+                                <Rectangle Fill="Black"
+                                           Opacity="{Binding FogOpacity}"
+                                           IsHitTestVisible="False" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -123,19 +125,24 @@
                 <ItemsControl ItemsSource="{Binding Entities}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
-                            <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
+                            <Setter Property="Canvas.Left"
+                                    Value="{Binding PixelLeft}" />
+                            <Setter Property="Canvas.Top"
+                                    Value="{Binding PixelTop}" />
                         </Style>
                     </ItemsControl.ItemContainerStyle>
 
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
+
                             <Border Width="{Binding Size}"
                                     Height="{Binding Size}"
                                     Visibility="{Binding IsVisible,
                                     Converter={StaticResource BoolToVisibility}}">
 
                                 <Grid>
+
+                                    <!-- Символ, если у сущности нет спрайта -->
                                     <TextBlock Text="{Binding Symbol}"
                                                TextAlignment="Center"
                                                VerticalAlignment="Center"
@@ -146,10 +153,10 @@
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsPlayer}"
-                                                                    Value="True">
+                                                    <DataTrigger Binding="{Binding HasSprite}"
+                                                                 Value="True">
                                                         <Setter Property="Visibility"
-                                                                Value="Collapsed"/>
+                                                                Value="Collapsed" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -157,20 +164,21 @@
 
                                     </TextBlock>
 
-                                    <Image Source="pack://application:,,,/Assets/Sprites/kael_front.png"
+                                    <!-- Спрайт сущности -->
+                                    <Image Source="{Binding SpritePath}"
                                            Stretch="Uniform"
                                            RenderOptions.BitmapScalingMode="NearestNeighbor">
 
                                         <Image.Style>
                                             <Style TargetType="Image">
                                                 <Setter Property="Visibility"
-                                                        Value="Collapsed"/>
+                                                        Value="Collapsed" />
 
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsPlayer}"
+                                                    <DataTrigger Binding="{Binding HasSprite}"
                                                                  Value="True">
                                                         <Setter Property="Visibility"
-                                                                Value="Visible"/>
+                                                                Value="Visible" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -198,14 +206,14 @@
                 <Style TargetType="{x:Type views:BattleView}">
 
                     <Setter Property="Visibility"
-                    Value="Collapsed"/>
+                            Value="Collapsed" />
 
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsInBattle}"
-                             Value="True">
+                                     Value="True">
 
                             <Setter Property="Visibility"
-                            Value="Visible"/>
+                                    Value="Visible" />
 
                         </DataTrigger>
                     </Style.Triggers>
@@ -219,14 +227,14 @@
                 <Style TargetType="{x:Type views:LevelUpView}">
 
                     <Setter Property="Visibility"
-                    Value="Collapsed"/>
+                            Value="Collapsed" />
 
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsLevelUpOpen}"
-                             Value="True">
+                                     Value="True">
 
                             <Setter Property="Visibility"
-                            Value="Visible"/>
+                                    Value="Visible" />
 
                         </DataTrigger>
                     </Style.Triggers>
@@ -241,14 +249,14 @@
                 <Style TargetType="{x:Type views:ShopView}">
 
                     <Setter Property="Visibility"
-                    Value="Collapsed"/>
+                            Value="Collapsed" />
 
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsShopOpen}"
-                             Value="True">
+                                     Value="True">
 
                             <Setter Property="Visibility"
-                            Value="Visible"/>
+                                    Value="Visible" />
 
                         </DataTrigger>
                     </Style.Triggers>
@@ -257,27 +265,51 @@
             </views:ShopView.Style>
         </views:ShopView>
 
-        <Border Background="#E5111111" Grid.RowSpan="2">
+        <views:VictoryView Grid.RowSpan="2">
+            <views:VictoryView.Style>
+
+                <Style TargetType="{x:Type views:VictoryView}">
+
+                    <Setter Property="Visibility"
+                            Value="Collapsed" />
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsVictoryOpen}"
+                                     Value="True">
+
+                            <Setter Property="Visibility"
+                                    Value="Visible" />
+
+                        </DataTrigger>
+                    </Style.Triggers>
+
+                </Style>
+
+            </views:VictoryView.Style>
+        </views:VictoryView>
+
+        <Border Background="#E5111111"
+                Grid.RowSpan="2">
             <Border.Style>
                 <Style TargetType="Border">
                     <Setter Property="Visibility"
-                    Value="Collapsed"/>
+                            Value="Collapsed" />
 
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsGameOver}"
-                             Value="True">
+                                     Value="True">
                             <Setter Property="Visibility"
-                            Value="Visible"/>
+                                    Value="Visible" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Border.Style>
 
             <TextBlock Text="Конец игры"
-               FontSize="36"
-               Foreground="White"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"/>
+                       FontSize="36"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
         </Border>
     </Grid>
 </Window>

@@ -28,19 +28,29 @@
                            StringFormat='Зелье лечения (+1) — {0} золота'}"/>
             </Button>
 
-            <Button Command="{Binding BuyHealthCommand}"
-                    Height="45"
-                    Margin="0,5">
-                <TextBlock Text="{Binding ShopHealthPrice,
-                           StringFormat='Максимальное HP (+5) — {0} золота'}"/>
-            </Button>
 
-            <Button Command="{Binding BuyDamageCommand}"
-                    Height="45"
-                    Margin="0,5">
-                <TextBlock Text="{Binding ShopDamagePrice,
-                           StringFormat='Урон (+1) — {0} золота'}"/>
-            </Button>
+            <StackPanel Margin="0,10,0,10">
+
+                <Button Content="Кошелёк с замком — 20 золота"
+                        Command="{Binding BuyPurseCommand}"
+                        Height="40"
+                        Margin="0,0,0,8" />
+
+                <TextBlock Text="Блокирует 3 попытки кражи"
+                           Foreground="LightGray"
+                           Margin="0,0,0,15" />
+
+                <Button Content="Факел — 10 золота"
+                        Command="{Binding BuyTorchCommand}"
+                        Height="40"
+                        Margin="0,0,0,8" />
+
+                <TextBlock Text="Увеличивает обзор до 5 клеток на следующем этаже"
+                           Foreground="LightGray"
+                           TextWrapping="Wrap" />
+
+            </StackPanel>
+
 
             <TextBlock Text="{Binding ShopMessage}"
                        Foreground="LightGreen"

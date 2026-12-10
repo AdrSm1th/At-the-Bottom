@@ -10,7 +10,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Sprites\goblin.png" />
     <None Remove="Assets\Sprites\kael_front.png" />
+    <None Remove="Assets\Sprites\skeleton.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,7 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\Sprites\goblin.png" />
     <Resource Include="Assets\Sprites\kael_front.png" />
+    <Resource Include="Assets\Sprites\skeleton.png" />
   </ItemGroup>
 
 </Project>

@@ -9,9 +9,15 @@
         public int UpgradePoints { get; private set; } = 0;
         public int ExperienceToNextLevel => Level * 20;
 
+        public int TheftProtectionCharges { get; private set; } = 0;
+
+        public bool TorchForNextFloor { get; private set; } = false;
+        public bool TorchActive { get; private set; } = false;
+
         public const int PotionPrice = 15;
-        public const int HealthPrice = 35;
-        public const int DamagePrice = 50;
+        public const int PursePrice = 20;
+        public const int TorchPrice = 10;
+
         public void AddRewards(int experience, int gold)
         {
             Experience += Math.Max(0, experience);
@@ -67,18 +73,24 @@
             return true;
         }
 
+
         public bool TryBuy(ShopItem item)
         {
             int price = item switch
             {
                 ShopItem.Potion => PotionPrice,
-                ShopItem.MaxHealth => HealthPrice,
-                ShopItem.Damage => DamagePrice,
+                ShopItem.LockedPurse => PursePrice,
+                ShopItem.Torch => TorchPrice,
                 _ => -1
             };
 
-            if (!IsAlive || price < 0 || Gold < price)
+            if (price < 0 || Gold < price)
                 return false;
+
+            if (item == ShopItem.Torch && TorchForNextFloor)
+                return false;
+
+            Gold -= price;
 
             switch (item)
             {
@@ -86,17 +98,43 @@
                     Potions++;
                     break;
 
-                case ShopItem.MaxHealth:
-                    IncreaseMaxHealth(5);
+                case ShopItem.LockedPurse:
+                    TheftProtectionCharges += 3;
                     break;
 
-                case ShopItem.Damage:
-                    IncreaseDamage(1);
+                case ShopItem.Torch:
+                    TorchForNextFloor = true;
                     break;
             }
 
-            Gold -= price;
             return true;
+        }
+
+
+        public int LoseGold(int amount)
+        {
+            if (amount <= 0)
+                return 0;
+
+            int stolen = Math.Min(Gold, amount);
+            Gold -= stolen;
+
+            return stolen;
+        }
+
+        public bool TryBlockTheft()
+        {
+            if (TheftProtectionCharges <= 0)
+                return false;
+
+            TheftProtectionCharges--;
+            return true;
+        }
+
+        public void EnterFloor()
+        {
+            TorchActive = TorchForNextFloor;
+            TorchForNextFloor = false;
         }
     }
 }

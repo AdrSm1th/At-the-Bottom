@@ -51,11 +51,36 @@ namespace At_the_Bottom.ViewModels
         public int ShopPotionPrice =>
             At_the_Bottom.Models.Player.PotionPrice;
 
-        public int ShopHealthPrice =>
-            At_the_Bottom.Models.Player.HealthPrice;
+        public int ShopPursePrice =>
+            At_the_Bottom.Models.Player.PursePrice;
 
-        public int ShopDamagePrice =>
-            At_the_Bottom.Models.Player.DamagePrice;
+        public int ShopTorchPrice =>
+            At_the_Bottom.Models.Player.TorchPrice;
+
+        public int PlayerPurseCharges =>
+            Player.TheftProtectionCharges;
+
+        public bool PlayerTorchActive =>
+            Player.TorchActive;
+
+        public bool PlayerTorchForNextFloor =>
+            Player.TorchForNextFloor;
+
+        private int goldAtBattleStart;
+
+        private bool isVictoryOpen;
+        public bool IsVictoryOpen
+        {
+            get => isVictoryOpen;
+            private set => SetProperty(ref isVictoryOpen, value);
+        }
+
+        private VictoryResult? lastVictory;
+        public VictoryResult? LastVictory
+        {
+            get => lastVictory;
+            private set => SetProperty(ref lastVictory, value);
+        }
 
         public IRelayCommand AttackCommand { get; }
         public IRelayCommand DefendCommand { get; }
@@ -64,9 +89,10 @@ namespace At_the_Bottom.ViewModels
         public IRelayCommand UpgradeDamageCommand { get; }
         public IRelayCommand UpgradeDefenseCommand { get; }
         public IRelayCommand BuyPotionCommand { get; }
-        public IRelayCommand BuyHealthCommand { get; }
-        public IRelayCommand BuyDamageCommand { get; }
+        public IRelayCommand BuyPurseCommand { get; }
+        public IRelayCommand BuyTorchCommand { get; }
         public IRelayCommand LeaveShopCommand { get; }
+        public IRelayCommand ContinueAfterVictoryCommand { get; }
 
         private bool isLevelUpOpen;
         public bool IsLevelUpOpen
@@ -138,19 +164,23 @@ namespace At_the_Bottom.ViewModels
             BuyPotionCommand = new RelayCommand(
                 () => BuyItem(ShopItem.Potion));
 
-            BuyHealthCommand = new RelayCommand(
-                () => BuyItem(ShopItem.MaxHealth));
+            BuyPurseCommand = new RelayCommand(
+                () => BuyItem(ShopItem.LockedPurse));
 
-            BuyDamageCommand = new RelayCommand(
-                () => BuyItem(ShopItem.Damage));
+            BuyTorchCommand = new RelayCommand(
+                () => BuyItem(ShopItem.Torch));
 
             LeaveShopCommand = new RelayCommand(LeaveShop);
+
+            ContinueAfterVictoryCommand =
+                new RelayCommand(ContinueAfterVictory);
         }
 
         public bool MovePlayer(int dx, int dy)
         {
 
-            if (IsGameOver || IsLevelUpOpen || IsShopOpen)
+            if (IsGameOver || IsLevelUpOpen ||
+                IsShopOpen || IsVictoryOpen || IsInBattle)
                 return false;
 
             int x = Player.Position.X + dx;
@@ -192,6 +222,8 @@ namespace At_the_Bottom.ViewModels
 
         public void StartBattle(Monster enemy)
         {
+            goldAtBattleStart = Player.Gold;
+
             CurrentBattle = new BattleViewModel(Player, enemy);
             IsInBattle = true;
         }
@@ -213,6 +245,7 @@ namespace At_the_Bottom.ViewModels
                 ? (Player.Damage + 1) / 2
                 : 0;
 
+            // Герой атакует
             int damage = battleService.Attack(
                 battle.Player,
                 battle.Enemy,
@@ -228,8 +261,6 @@ namespace At_the_Bottom.ViewModels
                 $"{Player.Name} наносит {damage} урона."
             );
 
-            // Герой атакует
-            battleService.Attack(battle.Player, battle.Enemy, damageBonus: bonusDamage);
             battle.ConsumeCounterAttack();
             battle.RefreshHealth();
 
@@ -282,47 +313,48 @@ namespace At_the_Bottom.ViewModels
             BattleViewModel battle,
             bool playerDefending = false)
         {
+            battle.ConsumeCounterAttack();
+
             switch (battle.CurrentIntent)
             {
                 case EnemyIntent.NormalAttack:
                 case EnemyIntent.HeavyAttack:
-                    int multiplier = battle.CurrentIntent == EnemyIntent.HeavyAttack
-                            ? 2
-                            : 1;
+                    {
+                        int multiplier =
+                            battle.CurrentIntent == EnemyIntent.HeavyAttack ? 2 : 1;
 
-                // Враг атакует
-                battleService.Attack(
-                battle.Enemy,
-                battle.Player,
-                isDefending: playerDefending,
-                damageMultiplier: multiplier);
+                        int damage = battleService.Attack(
+                            battle.Enemy,
+                            battle.Player,
+                            isDefending: playerDefending,
+                            damageMultiplier: multiplier
+                        );
 
-                // Подготовка контратаки
-                if (playerDefending && battle.Player.IsAlive)
-                {
-                    battle.PrepareCounterAttack();
-                    battle.AddLog("Контратака готова!");
-                }
+                        battle.AddLog(
+                            $"{battle.Enemy.Name} наносит {damage} урона."
+                        );
 
-                break;
+                        if (playerDefending && battle.Player.IsAlive)
+                        {
+                            battle.PrepareCounterAttack();
+                            battle.AddLog("Контратака готова!");
+                        }
+
+                        break;
+                    }
 
                 case EnemyIntent.Rest:
                     // Противник пропускает ход
                     break;
+
+
+                case EnemyIntent.Steal:
+                    {
+                        TryGoblinSteal(battle, playerDefending);
+                        break;
+                    }
+
             }
-
-            int damage = battleService.Attack(
-                battle.Player,
-                battle.Enemy
-            );
-
-            battle.AddLog(
-                $"{battle.Enemy.Name} использует мощную атаку!"
-            );
-
-            battle.AddLog(
-                $"{battle.Enemy.Name} наносит {damage} урона."
-            );
 
             battle.RefreshHealth();
             RefreshPlayerStats();
@@ -353,36 +385,45 @@ namespace At_the_Bottom.ViewModels
             return null;
         }
 
+
         private void WinBattle(Monster enemy)
         {
             var enemyVM = Entities.FirstOrDefault(
                 e => ReferenceEquals(e.Model, enemy)
             );
 
-            if (enemyVM != null)
+            if (enemyVM == null)
+                return;
+
+            int stolenGold = Math.Max(
+                0,
+                goldAtBattleStart - Player.Gold
+            );
+
+            Entities.Remove(enemyVM);
+
+            Player.AddRewards(
+                enemy.ExperienceReward,
+                enemy.GoldReward
+            );
+
+            if (enemy is Boss)
             {
-                Entities.Remove(enemyVM);
-
-                Player.AddRewards(
-                    enemy.ExperienceReward,
-                    enemy.GoldReward
-                );
-
-                if (enemy is Boss)
-                {
-                    BossDefeated = true;
-                }
+                BossDefeated = true;
             }
+
+            LastVictory = new VictoryResult(
+                enemy.ExperienceReward,
+                enemy.GoldReward,
+                stolenGold
+            );
 
             RefreshPlayerStats();
 
             EndBattle();
-
-            OnPropertyChanged(nameof(PlayerLevel));
-            OnPropertyChanged(nameof(UpgradePoints));
-
-            IsLevelUpOpen = Player.UpgradePoints > 0;
+            IsVictoryOpen = true;
         }
+
 
         private void ApplyUpgrade(UpgradeType type)
         {
@@ -413,6 +454,10 @@ namespace At_the_Bottom.ViewModels
             OnPropertyChanged(nameof(PlayerDefense));
             OnPropertyChanged(nameof(UpgradePoints));
             OnPropertyChanged(nameof(PlayerPotions));
+
+            OnPropertyChanged(nameof(PlayerPurseCharges));
+            OnPropertyChanged(nameof(PlayerTorchActive));
+            OnPropertyChanged(nameof(PlayerTorchForNextFloor));
         }
 
         private void GoToNextFloor()
@@ -433,6 +478,8 @@ namespace At_the_Bottom.ViewModels
         private void LoadFloor(GeneratedFloor generated, int floor)
         {
             Level = generated.Level;
+
+            Player.EnterFloor();
 
             Tiles.Clear();
 
@@ -471,17 +518,29 @@ namespace At_the_Bottom.ViewModels
 
             BossDefeated = false;
 
-            fogOfWar = new FogOfWar(Level, radius: 4);
+            int visibilityRadius = Player.TorchActive ? 5 : 2;
+
+            fogOfWar = new FogOfWar(Level, visibilityRadius);
             UpdateVisibility();
+
+            RefreshPlayerStats();
 
             OnPropertyChanged(nameof(Level));
             OnPropertyChanged(nameof(CanvasWidth));
             OnPropertyChanged(nameof(CanvasHeight));
         }
+
         private void BuyItem(ShopItem item)
         {
             if (!IsShopOpen)
                 return;
+
+            if (item == ShopItem.Torch &&
+                Player.TorchForNextFloor)
+            {
+                ShopMessage = "У тебя уже есть факел на следующий этаж!";
+                return;
+            }
 
             if (!Player.TryBuy(item))
             {
@@ -489,16 +548,23 @@ namespace At_the_Bottom.ViewModels
                 return;
             }
 
-            RefreshPlayerStats();
-
             ShopMessage = item switch
             {
-                ShopItem.Potion => "Куплено зелье лечения!",
-                ShopItem.MaxHealth => "Максимальное HP увеличено!",
-                ShopItem.Damage => "Урон увеличен!",
+                ShopItem.Potion =>
+                    "Куплено зелье лечения!",
+
+                ShopItem.LockedPurse =>
+                    "Кошелёк куплен! Добавлено 3 заряда защиты.",
+
+                ShopItem.Torch =>
+                    "Факел куплен! Он пригодится на следующем этаже.",
+
                 _ => ""
             };
+
+            RefreshPlayerStats();
         }
+
         private void LeaveShop()
         {
             if (!IsShopOpen)
@@ -538,5 +604,64 @@ namespace At_the_Bottom.ViewModels
             }
         }
 
+
+        private void TryGoblinSteal(
+            BattleViewModel battle,
+            bool isDefending)
+        {
+            // Только гоблины умеют воровать
+            if (battle.Enemy.Symbol != 'g')
+                return;
+
+            if (!Player.IsAlive || Player.Gold <= 0)
+                return;
+
+            if (Player.Gold <= 0)
+            {
+                battle.AddLog(
+                    "Гоблин обыскал Каэля и пожалел его."
+                );
+                return;
+            }
+
+            // Пытаемся украсть от 1 до 10 золотых😈😈😈😈😈😈
+            int amount = Random.Shared.Next(5, 16);
+
+            // Защита уменьшает кражу
+            if (isDefending)
+                amount /= 2;
+
+            if (Player.TryBlockTheft())
+            {
+                battle.AddLog(
+                    "Гоблин попытался украсть золото, но кошелёк оказался заперт!"
+                );
+
+                RefreshPlayerStats();
+                return;
+            }
+
+            int stolen = Player.LoseGold(amount);
+
+            if (stolen > 0)
+            {
+                battle.AddLog(
+                    $"Гоблин украл {stolen} золотых!"
+                );
+
+            }
+
+            RefreshPlayerStats();
+        }
+
+        private void ContinueAfterVictory()
+        {
+            if (!IsVictoryOpen)
+                return;
+
+            IsVictoryOpen = false;
+
+            IsLevelUpOpen = Player.UpgradePoints > 0;
+        }
     }
 }

@@ -5,7 +5,7 @@
         private readonly Level level;
         private readonly int radius;
 
-        public FogOfWar(Level level, int radius = 4)
+        public FogOfWar(Level level, int radius = 2)
         {
             this.level = level;
             this.radius = radius;

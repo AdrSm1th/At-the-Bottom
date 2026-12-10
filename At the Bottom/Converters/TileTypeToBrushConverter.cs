@@ -13,7 +13,7 @@ namespace At_the_Bottom.Converters
             {
                 return type switch
                 {
-                    TileType.Wall => Brushes.DarkGray,
+                    TileType.Wall => Brushes.Brown,
                     TileType.Floor => Brushes.LightGray,
                     TileType.Stairs => Brushes.Gold,
                     _ => Brushes.Magenta
