@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="At_the_Bottom.Views.ShopView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="#1E1E1E">
+
+        <StackPanel Width="420"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+
+            <TextBlock Text="Лавка странника"
+                       Foreground="White"
+                       FontSize="30"
+                       TextAlignment="Center"
+                       Margin="0,0,0,20"/>
+
+            <TextBlock Text="{Binding PlayerGold,
+                       StringFormat='Ваше золото: {0}'}"
+                       Foreground="Gold"
+                       FontSize="20"
+                       TextAlignment="Center"
+                       Margin="0,0,0,25"/>
+
+            <Button Command="{Binding BuyPotionCommand}"
+                    Height="45"
+                    Margin="0,5">
+                <TextBlock Text="{Binding ShopPotionPrice,
+                           StringFormat='Зелье лечения (+1) — {0} золота'}"/>
+            </Button>
+
+            <Button Command="{Binding BuyHealthCommand}"
+                    Height="45"
+                    Margin="0,5">
+                <TextBlock Text="{Binding ShopHealthPrice,
+                           StringFormat='Максимальное HP (+5) — {0} золота'}"/>
+            </Button>
+
+            <Button Command="{Binding BuyDamageCommand}"
+                    Height="45"
+                    Margin="0,5">
+                <TextBlock Text="{Binding ShopDamagePrice,
+                           StringFormat='Урон (+1) — {0} золота'}"/>
+            </Button>
+
+            <TextBlock Text="{Binding ShopMessage}"
+                       Foreground="LightGreen"
+                       FontSize="16"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,20,0,20"/>
+
+            <Button Content="Спуститься на следующий этаж"
+                    Command="{Binding LeaveShopCommand}"
+                    Height="45"
+                    Margin="0,10,0,0"/>
+
+        </StackPanel>
+    </Grid>
+</UserControl>

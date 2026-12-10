@@ -31,13 +31,42 @@ namespace At_the_Bottom.ViewModels
         public int PlayerExperienceToNextLevel => Player.ExperienceToNextLevel;
         public int PlayerGold => Player.Gold;
 
+        private bool isShopOpen;
+
+        public bool IsShopOpen
+        {
+            get => isShopOpen;
+            private set => SetProperty(ref isShopOpen, value);
+        }
+
+        private string shopMessage = "";
+
+        public string ShopMessage
+        {
+            get => shopMessage;
+            private set => SetProperty(ref shopMessage, value);
+        }
+
+        private FogOfWar? fogOfWar;
+        public int ShopPotionPrice =>
+            At_the_Bottom.Models.Player.PotionPrice;
+
+        public int ShopHealthPrice =>
+            At_the_Bottom.Models.Player.HealthPrice;
+
+        public int ShopDamagePrice =>
+            At_the_Bottom.Models.Player.DamagePrice;
+
         public IRelayCommand AttackCommand { get; }
         public IRelayCommand DefendCommand { get; }
         public IRelayCommand UsePotionCommand { get; }
         public IRelayCommand UpgradeHealthCommand { get; }
         public IRelayCommand UpgradeDamageCommand { get; }
         public IRelayCommand UpgradeDefenseCommand { get; }
-
+        public IRelayCommand BuyPotionCommand { get; }
+        public IRelayCommand BuyHealthCommand { get; }
+        public IRelayCommand BuyDamageCommand { get; }
+        public IRelayCommand LeaveShopCommand { get; }
 
         private bool isLevelUpOpen;
         public bool IsLevelUpOpen
@@ -105,12 +134,23 @@ namespace At_the_Bottom.ViewModels
 
             UpgradeDefenseCommand = new RelayCommand(
                 () => ApplyUpgrade(UpgradeType.Defense));
+
+            BuyPotionCommand = new RelayCommand(
+                () => BuyItem(ShopItem.Potion));
+
+            BuyHealthCommand = new RelayCommand(
+                () => BuyItem(ShopItem.MaxHealth));
+
+            BuyDamageCommand = new RelayCommand(
+                () => BuyItem(ShopItem.Damage));
+
+            LeaveShopCommand = new RelayCommand(LeaveShop);
         }
 
         public bool MovePlayer(int dx, int dy)
         {
 
-            if (IsGameOver || IsLevelUpOpen)
+            if (IsGameOver || IsLevelUpOpen || IsShopOpen)
                 return false;
 
             int x = Player.Position.X + dx;
@@ -136,13 +176,16 @@ namespace At_the_Bottom.ViewModels
                 if (!BossDefeated)
                     return false;
 
-                GoToNextFloor();
-                return true;
+                ShopMessage = "Добро пожаловать в лавку странника!";
+                IsShopOpen = true;
+
+                return false;
             }
 
 
             Player.Position = new Position(x, y);
             PlayerViewModel.RefreshPosition();
+            UpdateVisibility();
 
             return true;
         }
@@ -170,6 +213,21 @@ namespace At_the_Bottom.ViewModels
                 ? (Player.Damage + 1) / 2
                 : 0;
 
+            int damage = battleService.Attack(
+                battle.Player,
+                battle.Enemy,
+                damageBonus: bonusDamage
+            );
+
+            if (battle.CounterAttackReady)
+            {
+                battle.AddLog("Каэль проводит контратаку!");
+            }
+
+            battle.AddLog(
+                $"{Player.Name} наносит {damage} урона."
+            );
+
             // Герой атакует
             battleService.Attack(battle.Player, battle.Enemy, damageBonus: bonusDamage);
             battle.ConsumeCounterAttack();
@@ -191,6 +249,10 @@ namespace At_the_Bottom.ViewModels
                 return;
             }
 
+            CurrentBattle.AddLog(
+                $"{Player.Name} использует защиту."
+            );
+
             EnemyTurn(CurrentBattle, true);
         }
 
@@ -199,8 +261,16 @@ namespace At_the_Bottom.ViewModels
             if (!IsInBattle || CurrentBattle == null)
                 return;
 
+            int oldHealth = Player.Health;
+
             if (!Player.TryUsePotion())
                 return;
+
+            int healed = Player.Health - oldHealth;
+
+            CurrentBattle.AddLog(
+                $"{Player.Name} восстанавливает {healed} HP."
+            );
 
             CurrentBattle.RefreshHealth();
             RefreshPlayerStats();
@@ -231,6 +301,7 @@ namespace At_the_Bottom.ViewModels
                 if (playerDefending && battle.Player.IsAlive)
                 {
                     battle.PrepareCounterAttack();
+                    battle.AddLog("Контратака готова!");
                 }
 
                 break;
@@ -240,6 +311,18 @@ namespace At_the_Bottom.ViewModels
                     break;
             }
 
+            int damage = battleService.Attack(
+                battle.Player,
+                battle.Enemy
+            );
+
+            battle.AddLog(
+                $"{battle.Enemy.Name} использует мощную атаку!"
+            );
+
+            battle.AddLog(
+                $"{battle.Enemy.Name} наносит {damage} урона."
+            );
 
             battle.RefreshHealth();
             RefreshPlayerStats();
@@ -334,7 +417,7 @@ namespace At_the_Bottom.ViewModels
 
         private void GoToNextFloor()
         {
-            int nextFloor = FloorNumber;
+            int nextFloor = FloorNumber + 1;
 
             int monsterCountNext = Math.Min(
                 3 + (nextFloor - 1) / 2, 8);
@@ -344,7 +427,7 @@ namespace At_the_Bottom.ViewModels
 
             LoadFloor(generated, nextFloor);
 
-            FloorNumber++;
+            FloorNumber = nextFloor;
         }
 
         private void LoadFloor(GeneratedFloor generated, int floor)
@@ -388,9 +471,71 @@ namespace At_the_Bottom.ViewModels
 
             BossDefeated = false;
 
+            fogOfWar = new FogOfWar(Level, radius: 4);
+            UpdateVisibility();
+
             OnPropertyChanged(nameof(Level));
             OnPropertyChanged(nameof(CanvasWidth));
             OnPropertyChanged(nameof(CanvasHeight));
+        }
+        private void BuyItem(ShopItem item)
+        {
+            if (!IsShopOpen)
+                return;
+
+            if (!Player.TryBuy(item))
+            {
+                ShopMessage = "Недостаточно золота!";
+                return;
+            }
+
+            RefreshPlayerStats();
+
+            ShopMessage = item switch
+            {
+                ShopItem.Potion => "Куплено зелье лечения!",
+                ShopItem.MaxHealth => "Максимальное HP увеличено!",
+                ShopItem.Damage => "Урон увеличен!",
+                _ => ""
+            };
+        }
+        private void LeaveShop()
+        {
+            if (!IsShopOpen)
+                return;
+
+            IsShopOpen = false;
+            GoToNextFloor();
+        }
+        private void UpdateVisibility()
+        {
+            if (fogOfWar == null)
+                return;
+
+            fogOfWar.Update(Player.Position);
+
+            foreach (TileViewModel tileVM in Tiles)
+            {
+                tileVM.RefreshFog();
+            }
+
+            foreach (EntityViewModel entityVM in Entities)
+            {
+                Entity entity = entityVM.Model;
+
+                if (ReferenceEquals(entity, Player))
+                {
+                    entityVM.SetVisible(true);
+                    continue;
+                }
+
+                Tile? tile = Level.GetTile(
+                    entity.Position.X,
+                    entity.Position.Y
+                );
+
+                entityVM.SetVisible(tile?.IsVisible == true);
+            }
         }
 
     }

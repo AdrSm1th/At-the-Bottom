@@ -10,7 +10,18 @@ namespace At_the_Bottom.ViewModels
         public char Symbol => entity.Symbol;
         public int Size { get; } = tileSize;
         public Entity Model { get; } = entity;
+        public bool IsPlayer => Model is Player;
 
+        private bool isVisible = true;
+        public bool IsVisible
+        {
+            get => isVisible;
+            private set => SetProperty(ref isVisible, value);
+        }
+        public void SetVisible(bool visible)
+        {
+            IsVisible = visible;
+        }
         public void RefreshPosition()
         {
             OnPropertyChanged(nameof(PixelLeft));

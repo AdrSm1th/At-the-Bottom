@@ -10,6 +10,11 @@ namespace At_the_Bottom
     public partial class MainWindow : Window
     {
         private GameViewModel gameViewModel;
+        private bool isFullscreen = false;
+
+        private WindowState previousWindowState;
+        private WindowStyle previousWindowStyle;
+        private ResizeMode previousResizeMode;
 
         public MainWindow()
         {
@@ -19,6 +24,29 @@ namespace At_the_Bottom
             DataContext = gameViewModel;
         }
 
+        private void ToggleFullscreen()
+        {
+            if (!isFullscreen)
+            {
+                previousWindowState = WindowState;
+                previousWindowStyle = WindowStyle;
+                previousResizeMode = ResizeMode;
+
+                WindowState = WindowState.Normal;
+                WindowStyle = WindowStyle.None;
+                ResizeMode = ResizeMode.NoResize;
+                WindowState = WindowState.Maximized;
+            }
+            else
+            {
+                WindowState = WindowState.Normal;
+                WindowStyle = previousWindowStyle;
+                ResizeMode = previousResizeMode;
+                WindowState = previousWindowState;
+            }
+
+            isFullscreen = !isFullscreen;
+        }
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.IsRepeat)
@@ -34,6 +62,13 @@ namespace At_the_Bottom
                 if (e.Key == Key.Escape)
                     vm.EndBattle();
 
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.F11)
+            {
+                ToggleFullscreen();
                 e.Handled = true;
                 return;
             }

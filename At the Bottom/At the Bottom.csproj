@@ -10,12 +10,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Sprites\kael_front.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Algorithms\" />
-    <Folder Include="Assets\" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Sprites\kael_front.png" />
   </ItemGroup>
 
 </Project>

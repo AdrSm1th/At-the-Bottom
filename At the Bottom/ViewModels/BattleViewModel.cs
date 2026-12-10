@@ -1,5 +1,6 @@
 ﻿using At_the_Bottom.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
 
 namespace At_the_Bottom.ViewModels
 {
@@ -14,10 +15,13 @@ namespace At_the_Bottom.ViewModels
         public int PlayerHealth => Player.Health;
         public int PlayerMaxHealth => Player.MaxHealth;
 
+        public ObservableCollection<string> BattleLog { get; } = new();
+
         public int EnemyHealth => Enemy.Health;
         public int EnemyMaxHealth => Enemy.MaxHealth;
 
         private EnemyIntent currentIntent = EnemyIntent.NormalAttack;
+
         public EnemyIntent CurrentIntent
         {
             get => currentIntent;
@@ -51,6 +55,12 @@ namespace At_the_Bottom.ViewModels
             CounterAttackReady
                 ? "Контратака готова! Следующая атака усилена."
                 : "";
+        public BattleViewModel(Player player, Monster enemy)
+        {
+            Player = player;
+            Enemy = enemy;
+            AddLog($"Началось сражение с {enemy.Name}.");
+        }
         public void PrepareCounterAttack()
         {
             CounterAttackReady = true;
@@ -70,11 +80,14 @@ namespace At_the_Bottom.ViewModels
                 _ => EnemyIntent.NormalAttack
             };
         }
-
-        public BattleViewModel(Player player, Monster enemy)
+        public void AddLog(string message)
         {
-            Player = player;
-            Enemy = enemy;
+            BattleLog.Insert(0, message);
+
+            if (BattleLog.Count > 5)
+            {
+                BattleLog.RemoveAt(5);
+            }
         }
 
         public void RefreshHealth()

@@ -5,10 +5,14 @@
         xmlns:views="clr-namespace:At_the_Bottom.Views"
         Title="At the Bottom" 
         Height="600" Width="800"
-        PreviewKeyDown="Window_PreviewKeyDown">
+        PreviewKeyDown="Window_PreviewKeyDown"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    
 
     <Window.Resources>
         <converters:TileTypeToBrushConverter x:Key="TileTypeToBrush"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </Window.Resources>
 
     <Grid Background="Black">
@@ -16,7 +20,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        
+
         <Border Grid.Row="0"
             Background="#252D38"
             Padding="12">
@@ -74,56 +78,120 @@
             </StackPanel>
         </Border>
 
-        <ItemsControl ItemsSource="{Binding Tiles}" Grid.Row="1">
-            <ItemsControl.ItemContainerStyle>
-                <Style TargetType="ContentPresenter">
-                    <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
-                    <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
-                </Style>
-            </ItemsControl.ItemContainerStyle>
+        <Viewbox Grid.Row="1"
+         Stretch="Uniform"
+         RenderOptions.EdgeMode="Aliased">
 
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Rectangle Width="{Binding Size}" Height="{Binding Size}"
-                        Fill="{Binding Type, Converter={StaticResource TileTypeToBrush}}" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
+            <Grid Width="{Binding CanvasWidth}"
+                  Height="{Binding CanvasHeight}"
+                  ClipToBounds="True">
 
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
+                <!-- Карта -->
+                <ItemsControl ItemsSource="{Binding Tiles}">
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
+                            <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
 
-        <ItemsControl ItemsSource="{Binding Entities}" Grid.Row="1">
-            <ItemsControl.ItemContainerStyle>
-                <Style TargetType="ContentPresenter">
-                    <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
-                    <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
-                </Style>
-            </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Width="{Binding Size}"
+                                  Height="{Binding Size}">
 
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border Width="{Binding Size}" Height="{Binding Size}">
-                        <TextBlock Text="{Binding Symbol}"
-                                   TextAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="28"
-                                   FontFamily="Consolas"
-                                   Foreground="White" />
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
+                                <Rectangle
+                                     Fill="{Binding Type,
+                                     Converter={StaticResource TileTypeToBrush}}"/>
 
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-        </ItemsControl>
+                                <Rectangle
+                                    Fill="Black"
+                                    Opacity="{Binding FogOpacity}"
+                                    IsHitTestVisible="False"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
 
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <!-- Персонажи -->
+                <ItemsControl ItemsSource="{Binding Entities}">
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding PixelLeft}" />
+                            <Setter Property="Canvas.Top" Value="{Binding PixelTop}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="{Binding Size}"
+                                    Height="{Binding Size}"
+                                    Visibility="{Binding IsVisible,
+                                    Converter={StaticResource BoolToVisibility}}">
+
+                                <Grid>
+                                    <TextBlock Text="{Binding Symbol}"
+                                               TextAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="28"
+                                               FontFamily="Consolas"
+                                               Foreground="White">
+
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlayer}"
+                                                                    Value="True">
+                                                        <Setter Property="Visibility"
+                                                                Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+
+                                    </TextBlock>
+
+                                    <Image Source="pack://application:,,,/Assets/Sprites/kael_front.png"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="NearestNeighbor">
+
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed"/>
+
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlayer}"
+                                                                 Value="True">
+                                                        <Setter Property="Visibility"
+                                                                Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+
+                                    </Image>
+
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+            </Grid>
+        </Viewbox>
 
         <views:BattleView Grid.RowSpan="2">
             <views:BattleView.Style>
@@ -164,8 +232,30 @@
                     </Style.Triggers>
 
                 </Style>
+
             </views:LevelUpView.Style>
         </views:LevelUpView>
+
+        <views:ShopView Grid.RowSpan="2">
+            <views:ShopView.Style>
+                <Style TargetType="{x:Type views:ShopView}">
+
+                    <Setter Property="Visibility"
+                    Value="Collapsed"/>
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsShopOpen}"
+                             Value="True">
+
+                            <Setter Property="Visibility"
+                            Value="Visible"/>
+
+                        </DataTrigger>
+                    </Style.Triggers>
+
+                </Style>
+            </views:ShopView.Style>
+        </views:ShopView>
 
         <Border Background="#E5111111" Grid.RowSpan="2">
             <Border.Style>
