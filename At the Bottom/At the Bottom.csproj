@@ -7,12 +7,28 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Sounds\aggro.wav" />
+    <None Remove="Assets\Sounds\attack.wav" />
+    <None Remove="Assets\Sounds\death.wav" />
+    <None Remove="Assets\Sounds\defend.wav" />
+    <None Remove="Assets\Sprites\boss.png" />
+    <None Remove="Assets\Sprites\floor.png" />
+    <None Remove="Assets\Sprites\floor_grey.png" />
+    <None Remove="Assets\Sprites\floor_ver3.png" />
+    <None Remove="Assets\Sprites\gnome.png" />
+    <None Remove="Assets\Sprites\gnome_ver1.png" />
     <None Remove="Assets\Sprites\goblin.png" />
     <None Remove="Assets\Sprites\kael_front.png" />
+    <None Remove="Assets\Sprites\ork.png" />
+    <None Remove="Assets\Sprites\ork_ver2_2.png" />
     <None Remove="Assets\Sprites\skeleton.png" />
+    <None Remove="Assets\Sprites\stairs.png" />
+    <None Remove="Assets\Sprites\wall.png" />
+    <None Remove="Assets\Sprites\wall_ver1.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,13 +36,33 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="ReactiveUI" Version="20.1.63" />
+    <PackageReference Include="ReactiveUI.WPF" Version="20.1.63" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Assets\Sounds\aggro.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\attack.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\death.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\defend.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="Assets\Sprites\boss.png" />
+    <Resource Include="Assets\Sprites\floor.png" />
+    <Resource Include="Assets\Sprites\floor_grey.png" />
+    <Resource Include="Assets\Sprites\gnome.png" />
     <Resource Include="Assets\Sprites\goblin.png" />
     <Resource Include="Assets\Sprites\kael_front.png" />
+    <Resource Include="Assets\Sprites\ork.png" />
     <Resource Include="Assets\Sprites\skeleton.png" />
+    <Resource Include="Assets\Sprites\stairs.png" />
+    <Resource Include="Assets\Sprites\wall.png" />
   </ItemGroup>
 
 </Project>

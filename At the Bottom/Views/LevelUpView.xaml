@@ -14,7 +14,7 @@
                        TextAlignment="Center"
                        Margin="0,0,0,15"/>
 
-            <TextBlock Text="{Binding PlayerLevel,
+            <TextBlock Text="{Binding Player.Level,
                        StringFormat='Уровень {0}'}"
                        FontSize="22"
                        Foreground="White"
@@ -49,21 +49,21 @@
                 <TextBlock Text="HP: "
                            Foreground="White"/>
 
-                <TextBlock Text="{Binding PlayerMaxHealth}"
+                <TextBlock Text="{Binding Player.MaxHealth}"
                            Foreground="White"
                            Margin="0,0,20,0"/>
 
                 <TextBlock Text="Урон: "
                            Foreground="White"/>
 
-                <TextBlock Text="{Binding PlayerDamage}"
+                <TextBlock Text="{Binding Player.Damage}"
                            Foreground="White"
                            Margin="0,0,20,0"/>
 
                 <TextBlock Text="Защита: "
                            Foreground="White"/>
 
-                <TextBlock Text="{Binding PlayerDefense}"
+                <TextBlock Text="{Binding Player.Defense}"
                            Foreground="White"/>
             </StackPanel>
 

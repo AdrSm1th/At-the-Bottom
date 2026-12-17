@@ -1,98 +1,178 @@
 ﻿<UserControl x:Class="At_the_Bottom.Views.BattleView"
-         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
     <Grid Background="#1E1E1E">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Заголовок -->
         <TextBlock Grid.Row="0"
-               Text="Сражение"
-               FontSize="32"
-               Foreground="White"
-               HorizontalAlignment="Center"
-               Margin="0,30,0,0"/>
+                   Text="Сражение"
+                   FontSize="32"
+                   Foreground="White"
+                   HorizontalAlignment="Center"
+                   Margin="0,30,0,20" />
 
-        <!-- Участники боя -->
-        <StackPanel Grid.Row="1"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center">
+        <!-- Основная область боя -->
+        <Viewbox Grid.Row="1"
+                 Stretch="Uniform"
+                 StretchDirection="DownOnly"
+                 Margin="20">
 
-            <TextBlock Text="{Binding CurrentBattle.EnemyName}"
-                Foreground="White"
-                FontSize="24"
-                HorizontalAlignment="Center"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
 
-            <ProgressBar Width="250"
-                Height="20"
-                Maximum="{Binding CurrentBattle.EnemyMaxHealth}"
-                Value="{Binding CurrentBattle.EnemyHealth, Mode=OneWay}"
-                Margin="0,10,0,0"/>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <TextBlock
-                Text="{Binding CurrentBattle.EnemyIntentText}"
-                Foreground="Orange"
-                FontSize="18"
-                HorizontalAlignment="Center"
-                Margin="0,15,0,0"/>
+                <!-- Игрок -->
+                <StackPanel Grid.Column="0">
 
-            <TextBlock Text="{Binding CurrentBattle.PlayerName}"
-                Foreground="White"
-                FontSize="24"
-                HorizontalAlignment="Center"
-                Margin="0,25,0,0"/>
+                    <TextBlock Text="{Binding CurrentBattle.PlayerName}"
+                               Foreground="White"
+                               FontSize="28"
+                               HorizontalAlignment="Center" />
 
-            <ProgressBar Width="250"
-                Height="20"
-                Maximum="{Binding CurrentBattle.PlayerMaxHealth}"
-                Value="{Binding CurrentBattle.PlayerHealth, Mode=OneWay}"
-                Margin="0,10,0,0"/>
+                    <ProgressBar Width="250"
+                                 Height="20"
+                                 Foreground="#65A365"
+                                 Maximum="{Binding CurrentBattle.Player.MaxHealth, Mode=OneWay}"
+                                 Value="{Binding CurrentBattle.Player.Health, Mode=OneWay}"
+                                 Margin="0,10,0,0" />
 
-            <ListBox ItemsSource="{Binding CurrentBattle.BattleLog}"
-                 Width="380"
-                 Height="110"
-                 Margin="0,20,0,0"
-                 Background="#273445"
-                 Foreground="White"
-                 BorderBrush="#46566A"
-                 FontSize="13"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                    <TextBlock Foreground="White"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0">
+                        <Run Text="{Binding CurrentBattle.Player.Health, Mode=OneWay}" />
+                        <Run Text=" / " />
+                        <Run Text="{Binding CurrentBattle.Player.MaxHealth, Mode=OneWay}" />
+                        <Run Text=" HP" />
+                    </TextBlock>
 
-            <TextBlock
-                Text="{Binding CurrentBattle.CounterAttackText}"
-                Foreground="LightGreen"
-                FontSize="16"
-                HorizontalAlignment="Center"
-                Margin="0,15,0,0"/>
+                    <Image Source="{Binding CurrentBattle.PlayerSpritePath}"
+                           Width="256"
+                           Height="256"
+                           Stretch="Uniform"
+                           Margin="0,20,0,10"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor" />
 
-        </StackPanel>
+                    <TextBlock Text="{Binding CurrentBattle.CounterAttackText}"
+                               Foreground="LightGreen"
+                               FontSize="16"
+                               Height="50"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+
+                </StackPanel>
+
+                <!-- Разделитель -->
+                <TextBlock Grid.Column="1"
+                           Text="VS"
+                           FontSize="36"
+                           FontWeight="Bold"
+                           Foreground="#666666"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center" />
+
+                <!-- Противник -->
+                <StackPanel Grid.Column="2">
+
+                    <TextBlock Text="{Binding CurrentBattle.EnemyName}"
+                               Foreground="White"
+                               FontSize="28"
+                               HorizontalAlignment="Center" />
+
+                    <ProgressBar Width="250"
+                                 Height="20"
+                                 Foreground="#B85050"
+                                 Maximum="{Binding CurrentBattle.Enemy.MaxHealth, Mode=OneWay}"
+                                 Value="{Binding CurrentBattle.Enemy.Health, Mode=OneWay}"
+                                 Margin="0,10,0,0" />
+
+                    <TextBlock Foreground="White"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0">
+                        <Run Text="{Binding CurrentBattle.Enemy.Health, Mode=OneWay}" />
+                        <Run Text=" / " />
+                        <Run Text="{Binding CurrentBattle.Enemy.MaxHealth, Mode=OneWay}" />
+                        <Run Text=" HP" />
+                    </TextBlock>
+
+                    <Image Source="{Binding CurrentBattle.EnemySpritePath}"
+                           Width="256"
+                           Height="256"
+                           Stretch="Uniform"
+                           Margin="0,20,0,10"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor" />
+
+                    <TextBlock Text="{Binding CurrentBattle.EnemyIntentText}"
+                               Foreground="Orange"
+                               FontSize="18"
+                               Height="50"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+
+                </StackPanel>
+
+                <!-- Журнал боя -->
+                <StackPanel Grid.Row="1"
+                            Grid.ColumnSpan="3"
+                            Margin="30,10,30,0">
+
+                    <TextBlock Text="Журнал боя"
+                               Foreground="#BBBBBB"
+                               FontSize="16"
+                               Margin="0,0,0,8" />
+
+                    <ListBox ItemsSource="{Binding CurrentBattle.BattleLog}"
+                             Height="140"
+                             Background="#273445"
+                             Foreground="White"
+                             BorderBrush="#46566A"
+                             FontSize="15"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+                </StackPanel>
+
+            </Grid>
+        </Viewbox>
 
         <!-- Кнопки действий -->
         <StackPanel Grid.Row="2"
-                Orientation="Horizontal"
-                HorizontalAlignment="Center"
-                Margin="0,0,0,30">
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,10,0,30">
 
             <Button Content="Атака"
-                Command="{Binding AttackCommand}"
-                Width="110"
-                Height="40"
-                Margin="5"/>
+                    Command="{Binding AttackCommand}"
+                    Width="140"
+                    Height="45"
+                    FontSize="16"
+                    Margin="5" />
 
             <Button Content="Защита"
-                Command="{Binding DefendCommand}"
-                Width="110"
-                Height="40"
-                Margin="5"/>
+                    Command="{Binding DefendCommand}"
+                    Width="140"
+                    Height="45"
+                    FontSize="16"
+                    Margin="5" />
 
             <Button Content="Зелье"
-                Command="{Binding UsePotionCommand}"
-                Width="110"
-                Height="40"
-                Margin="5"/>
+                    Command="{Binding UsePotionCommand}"
+                    Width="140"
+                    Height="45"
+                    FontSize="16"
+                    Margin="5" />
 
         </StackPanel>
     </Grid>

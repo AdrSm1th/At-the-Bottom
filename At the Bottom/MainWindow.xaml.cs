@@ -57,15 +57,6 @@ namespace At_the_Bottom
             if (DataContext is not GameViewModel vm)
                 return;
 
-            if (vm.IsInBattle)
-            {
-                if (e.Key == Key.Escape)
-                    vm.EndBattle();
-
-                e.Handled = true;
-                return;
-            }
-
             if (e.Key == Key.F11)
             {
                 ToggleFullscreen();

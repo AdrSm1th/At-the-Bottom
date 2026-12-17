@@ -5,6 +5,12 @@
         public int ExperienceReward { get; } = 10;
         public int GoldReward { get; } = 5;
 
+        public bool IsAggro { get; set; } = false;
+        public int AggroRadius { get; } = 3;
+
+        public int ChaseTurns { get; set; }
+        public int TurnsWithoutSeeingPlayer { get; set; }
+
         public Monster(
             Position pos,
             char symbol = 'g',

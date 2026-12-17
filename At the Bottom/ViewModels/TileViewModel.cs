@@ -1,9 +1,10 @@
-﻿using At_the_Bottom.Models;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿
+using At_the_Bottom.Models;
+using ReactiveUI;
 
 namespace At_the_Bottom.ViewModels
 {
-    public class TileViewModel : ObservableObject
+    public class TileViewModel : ReactiveObject
     {
         private readonly Tile tile;
 
@@ -13,9 +14,10 @@ namespace At_the_Bottom.ViewModels
         public double PixelTop { get; }
         public double Size { get; }
 
-        public double FogOpacity =>
-            !tile.IsExplored ? 1.0 :
-            !tile.IsVisible ? 0.75 : 0.0;
+        private readonly ObservableAsPropertyHelper<double>
+            fogOpacity;
+
+        public double FogOpacity => fogOpacity.Value;
 
         public TileViewModel(Tile tile, int tileSize)
         {
@@ -24,11 +26,33 @@ namespace At_the_Bottom.ViewModels
             PixelLeft = tile.Position.X * tileSize;
             PixelTop = tile.Position.Y * tileSize;
             Size = tileSize;
+
+            fogOpacity = tile.WhenAnyValue(
+                t => t.IsExplored,
+                t => t.IsVisible,
+                (explored, visible) =>
+                    !explored ? 1.0 :
+                    !visible ? 0.75 : 0.0
+            )
+            .ToProperty(
+                this,
+                x => x.FogOpacity,
+                initialValue: 1.0
+            );
         }
 
-        public void RefreshFog()
+        public string? SpritePath => Type switch
         {
-            OnPropertyChanged(nameof(FogOpacity));
-        }
+            TileType.Floor =>
+                "pack://application:,,,/Assets/Sprites/floor_grey.png",
+
+            TileType.Wall =>
+                "pack://application:,,,/Assets/Sprites/wall.png",
+
+            TileType.Stairs =>
+                "pack://application:,,,/Assets/Sprites/stairs.png",
+
+            _ => null
+        };
     }
 }

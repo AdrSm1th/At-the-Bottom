@@ -1,42 +1,45 @@
 ﻿using At_the_Bottom.Models;
 using At_the_Bottom.Services;
+using ReactiveUI;
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using System.Reactive;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
 
 namespace At_the_Bottom.ViewModels
 {
-    public class GameViewModel : ObservableObject
+    public class GameViewModel : ReactiveObject
     {
-        public Level Level { get; private set; }
+        private Level level = null!;
+        public Level Level
+        {
+            get => level;
+            private set => this.RaiseAndSetIfChanged(
+                ref level, value);
+        }
+
         public ObservableCollection<TileViewModel> Tiles { get; }
+
         public int TileSize { get; } = 32;
-        public double CanvasWidth => Level.Width * TileSize;  
-        public double CanvasHeight => Level.Height * TileSize;
+        private readonly ObservableAsPropertyHelper<double>
+            canvasWidth;
+        public double CanvasWidth => canvasWidth.Value;
+
+        private readonly ObservableAsPropertyHelper<double>
+            canvasHeight;
+        public double CanvasHeight => canvasHeight.Value;
 
         public Player Player { get; }
         public ObservableCollection<EntityViewModel> Entities { get; }
         public EntityViewModel PlayerViewModel { get; }
-
-        public int PlayerLevel => Player.Level;
-        public int UpgradePoints => Player.UpgradePoints;
-
-        public int PlayerMaxHealth => Player.MaxHealth;
-        public int PlayerHealth => Player.Health;
-        public int PlayerDamage => Player.Damage;
-        public int PlayerDefense => Player.Defense;
-        public int PlayerPotions => Player.Potions;
-
-        public int PlayerExperience => Player.Experience;
-        public int PlayerExperienceToNextLevel => Player.ExperienceToNextLevel;
-        public int PlayerGold => Player.Gold;
 
         private bool isShopOpen;
 
         public bool IsShopOpen
         {
             get => isShopOpen;
-            private set => SetProperty(ref isShopOpen, value);
+            private set => this.RaiseAndSetIfChanged(
+                ref isShopOpen, value);    
         }
 
         private string shopMessage = "";
@@ -44,27 +47,15 @@ namespace At_the_Bottom.ViewModels
         public string ShopMessage
         {
             get => shopMessage;
-            private set => SetProperty(ref shopMessage, value);
+            private set => this.RaiseAndSetIfChanged(ref shopMessage, value);                                                                       
         }
 
         private FogOfWar? fogOfWar;
-        public int ShopPotionPrice =>
-            At_the_Bottom.Models.Player.PotionPrice;
+        public int ShopPotionPrice => Player.PotionPrice;
 
-        public int ShopPursePrice =>
-            At_the_Bottom.Models.Player.PursePrice;
+        public int ShopPursePrice => Player.PursePrice;
 
-        public int ShopTorchPrice =>
-            At_the_Bottom.Models.Player.TorchPrice;
-
-        public int PlayerPurseCharges =>
-            Player.TheftProtectionCharges;
-
-        public bool PlayerTorchActive =>
-            Player.TorchActive;
-
-        public bool PlayerTorchForNextFloor =>
-            Player.TorchForNextFloor;
+        public int ShopTorchPrice => Player.TorchPrice;
 
         private int goldAtBattleStart;
 
@@ -72,72 +63,74 @@ namespace At_the_Bottom.ViewModels
         public bool IsVictoryOpen
         {
             get => isVictoryOpen;
-            private set => SetProperty(ref isVictoryOpen, value);
+            private set => this.RaiseAndSetIfChanged(ref isVictoryOpen, value);
         }
 
         private VictoryResult? lastVictory;
         public VictoryResult? LastVictory
         {
             get => lastVictory;
-            private set => SetProperty(ref lastVictory, value);
+            private set => this.RaiseAndSetIfChanged(ref lastVictory, value);
         }
 
-        public IRelayCommand AttackCommand { get; }
-        public IRelayCommand DefendCommand { get; }
-        public IRelayCommand UsePotionCommand { get; }
-        public IRelayCommand UpgradeHealthCommand { get; }
-        public IRelayCommand UpgradeDamageCommand { get; }
-        public IRelayCommand UpgradeDefenseCommand { get; }
-        public IRelayCommand BuyPotionCommand { get; }
-        public IRelayCommand BuyPurseCommand { get; }
-        public IRelayCommand BuyTorchCommand { get; }
-        public IRelayCommand LeaveShopCommand { get; }
-        public IRelayCommand ContinueAfterVictoryCommand { get; }
+        public ReactiveCommand<Unit, Unit> AttackCommand { get; }
+        public ReactiveCommand<Unit, Unit> DefendCommand { get; }
+        public ReactiveCommand<Unit, Unit> UsePotionCommand { get; }
+        public ReactiveCommand<Unit, Unit> UpgradeHealthCommand { get; }
+        public ReactiveCommand<Unit, Unit> UpgradeDamageCommand { get; }
+        public ReactiveCommand<Unit, Unit> UpgradeDefenseCommand { get; }
+        public ReactiveCommand<Unit, Unit> BuyPotionCommand { get; }
+        public ReactiveCommand<Unit, Unit> BuyPurseCommand { get; }
+        public ReactiveCommand<Unit, Unit> BuyTorchCommand { get; }
+        public ReactiveCommand<Unit, Unit> LeaveShopCommand { get; }
+        public ReactiveCommand<Unit, Unit> ContinueAfterVictoryCommand { get; }
 
         private bool isLevelUpOpen;
         public bool IsLevelUpOpen
         {
             get => isLevelUpOpen;
-            private set => SetProperty(ref isLevelUpOpen, value);
+            private set => this.RaiseAndSetIfChanged(ref isLevelUpOpen, value);
         }
 
         private bool isInBattle = false;
         public bool IsInBattle
         {
             get => isInBattle;
-            private set => SetProperty(ref isInBattle, value);
+            private set => this.RaiseAndSetIfChanged(
+                ref isInBattle, value);
         }
-
 
         private BattleViewModel? currentBattle;
         public BattleViewModel? CurrentBattle
         {
             get => currentBattle;
-            private set => SetProperty(ref currentBattle, value);
+            private set => this.RaiseAndSetIfChanged(ref currentBattle, value);
         }
 
         private bool isGameOver;
         public bool IsGameOver
         {
             get => isGameOver;
-            private set => SetProperty(ref isGameOver, value);
+            private set => this.RaiseAndSetIfChanged(ref isGameOver, value);
         }
 
         private bool bossDefeated = false;
         public bool BossDefeated
         {
             get => bossDefeated;
-            private set => SetProperty(ref bossDefeated, value);
+            private set => this.RaiseAndSetIfChanged(ref bossDefeated, value);
         }
 
         private int floorNumber = 1;
         public int FloorNumber
         {
             get => floorNumber;
-            private set => SetProperty(ref floorNumber, value);
+            private set => this.RaiseAndSetIfChanged(ref floorNumber, value);
         }
 
         private readonly BattleService battleService = new();
+        private readonly MonsterMovementService monsterMovementService = new();
+        private readonly SoundService soundService = new();
 
         public GameViewModel()
         {
@@ -148,32 +141,131 @@ namespace At_the_Bottom.ViewModels
             PlayerViewModel = new EntityViewModel(Player, TileSize);
             LoadFloor(LevelFactory.GenerateRandomFloor(), FloorNumber);
 
-            AttackCommand = new RelayCommand(Attack);
-            DefendCommand = new RelayCommand(Defend);
-            UsePotionCommand = new RelayCommand(UsePotion);
+            canvasWidth = this
+                .WhenAnyValue(x => x.Level)
+                .Select(level => (double)level.Width * TileSize)
+                .ToProperty(
+                    this,
+                    x => x.CanvasWidth,
+                    scheduler: ImmediateScheduler.Instance
+                );
 
-            UpgradeHealthCommand = new RelayCommand(
-                () => ApplyUpgrade(UpgradeType.Health));
+            canvasHeight = this
+                .WhenAnyValue(x => x.Level)
+                .Select(level => (double)level.Height * TileSize)
+                .ToProperty(
+                    this,
+                    x => x.CanvasHeight,
+                    scheduler: ImmediateScheduler.Instance
+                );
 
-            UpgradeDamageCommand = new RelayCommand(
-                () => ApplyUpgrade(UpgradeType.Damage));
+            var canFight = this.WhenAnyValue(
+                x => x.IsInBattle,
+                x => x.CurrentBattle,
+                (inBattle, battle) => inBattle && battle != null
+            );
 
-            UpgradeDefenseCommand = new RelayCommand(
-                () => ApplyUpgrade(UpgradeType.Defense));
+            AttackCommand = ReactiveCommand.Create(
+                Attack,
+                canFight
+            );
 
-            BuyPotionCommand = new RelayCommand(
-                () => BuyItem(ShopItem.Potion));
+            DefendCommand = ReactiveCommand.Create(
+                Defend,
+                canFight
+            );
 
-            BuyPurseCommand = new RelayCommand(
-                () => BuyItem(ShopItem.LockedPurse));
+            var hasUsablePotion = Player.WhenAnyValue(
+                p => p.Health,
+                p => p.MaxHealth,
+                p => p.Potions,
+                (health, maxHealth, potions) =>
+                    health > 0 &&
+                    health < maxHealth &&
+                    potions > 0
+            );
 
-            BuyTorchCommand = new RelayCommand(
-                () => BuyItem(ShopItem.Torch));
+            var canUsePotion = canFight.CombineLatest(
+                hasUsablePotion,
+                (fight, potion) => fight && potion
+            );
 
-            LeaveShopCommand = new RelayCommand(LeaveShop);
+            UsePotionCommand = ReactiveCommand.Create(
+                UsePotion,
+                canUsePotion
+            );
 
-            ContinueAfterVictoryCommand =
-                new RelayCommand(ContinueAfterVictory);
+            var canUpgrade = this
+                .WhenAnyValue(x => x.IsLevelUpOpen)
+                .CombineLatest(
+                    Player.WhenAnyValue(p => p.UpgradePoints),
+                    (isOpen, points) => isOpen && points > 0
+                );
+
+            UpgradeHealthCommand = ReactiveCommand.Create(
+                () => ApplyUpgrade(UpgradeType.Health),
+                canUpgrade
+            );
+
+            UpgradeDamageCommand = ReactiveCommand.Create(
+                () => ApplyUpgrade(UpgradeType.Damage),
+                canUpgrade
+            );
+
+            UpgradeDefenseCommand = ReactiveCommand.Create(
+                () => ApplyUpgrade(UpgradeType.Defense),
+                canUpgrade
+            );
+
+
+            var shopOpen = this.WhenAnyValue(x => x.IsShopOpen);
+
+            var playerGold = Player.WhenAnyValue(p => p.Gold);
+
+            var canBuyPotion = shopOpen.CombineLatest(
+                playerGold,
+                (open, gold) => open && gold >= ShopPotionPrice
+            );
+
+            var canBuyPurse = shopOpen.CombineLatest(
+                playerGold,
+                (open, gold) => open && gold >= ShopPursePrice
+            );
+
+            var canBuyTorch = shopOpen.CombineLatest(
+                Player.WhenAnyValue(
+                    p => p.Gold,
+                    p => p.TorchForNextFloor,
+                    (gold, hasTorch) =>
+                        gold >= ShopTorchPrice && !hasTorch
+                ),
+                (open, available) => open && available
+            );
+
+            BuyPotionCommand = ReactiveCommand.Create(
+                () => BuyItem(ShopItem.Potion),
+                canBuyPotion
+            );
+
+            BuyPurseCommand = ReactiveCommand.Create(
+                () => BuyItem(ShopItem.LockedPurse),
+                canBuyPurse
+            );
+
+            BuyTorchCommand = ReactiveCommand.Create(
+                () => BuyItem(ShopItem.Torch),
+                canBuyTorch
+            );
+
+            LeaveShopCommand = ReactiveCommand.Create(
+                LeaveShop,
+                this.WhenAnyValue(x => x.IsShopOpen)
+            );
+
+            ContinueAfterVictoryCommand = ReactiveCommand.Create(
+                ContinueAfterVictory,
+                this.WhenAnyValue(x => x.IsVictoryOpen)
+            );
         }
 
         public bool MovePlayer(int dx, int dy)
@@ -182,6 +274,8 @@ namespace At_the_Bottom.ViewModels
             if (IsGameOver || IsLevelUpOpen ||
                 IsShopOpen || IsVictoryOpen || IsInBattle)
                 return false;
+
+            MoveMonsters();
 
             int x = Player.Position.X + dx;
             int y = Player.Position.Y + dy;
@@ -212,9 +306,8 @@ namespace At_the_Bottom.ViewModels
                 return false;
             }
 
-
             Player.Position = new Position(x, y);
-            PlayerViewModel.RefreshPosition();
+
             UpdateVisibility();
 
             return true;
@@ -262,13 +355,14 @@ namespace At_the_Bottom.ViewModels
             );
 
             battle.ConsumeCounterAttack();
-            battle.RefreshHealth();
 
             if (!battle.Enemy.IsAlive)
             {
                 WinBattle(battle.Enemy);
                 return;
             }
+
+            soundService.Play("attack");
 
             EnemyTurn(battle);
         }
@@ -283,6 +377,8 @@ namespace At_the_Bottom.ViewModels
             CurrentBattle.AddLog(
                 $"{Player.Name} использует защиту."
             );
+
+            soundService.Play("defend");
 
             EnemyTurn(CurrentBattle, true);
         }
@@ -303,8 +399,7 @@ namespace At_the_Bottom.ViewModels
                 $"{Player.Name} восстанавливает {healed} HP."
             );
 
-            CurrentBattle.RefreshHealth();
-            RefreshPlayerStats();
+            soundService.Play("potion");
 
             EnemyTurn(CurrentBattle);
         }
@@ -356,12 +451,10 @@ namespace At_the_Bottom.ViewModels
 
             }
 
-            battle.RefreshHealth();
-            RefreshPlayerStats();
-
             if (!battle.Player.IsAlive)
             {
                 IsGameOver = true;
+                soundService.Play("death");
                 EndBattle();
                 return;
             }
@@ -418,8 +511,6 @@ namespace At_the_Bottom.ViewModels
                 stolenGold
             );
 
-            RefreshPlayerStats();
-
             EndBattle();
             IsVictoryOpen = true;
         }
@@ -430,34 +521,7 @@ namespace At_the_Bottom.ViewModels
             if (!Player.TryUpgrade(type))
                 return;
 
-            OnPropertyChanged(nameof(UpgradePoints));
-            OnPropertyChanged(nameof(PlayerMaxHealth));
-            OnPropertyChanged(nameof(PlayerDamage));
-            OnPropertyChanged(nameof(PlayerDefense));
-
             IsLevelUpOpen = Player.UpgradePoints > 0;
-
-            RefreshPlayerStats();
-        }
-
-        private void RefreshPlayerStats()
-        {
-            OnPropertyChanged(nameof(PlayerHealth));
-            OnPropertyChanged(nameof(PlayerMaxHealth));
-            OnPropertyChanged(nameof(PlayerLevel));
-
-            OnPropertyChanged(nameof(PlayerExperience));
-            OnPropertyChanged(nameof(PlayerExperienceToNextLevel));
-
-            OnPropertyChanged(nameof(PlayerGold));
-            OnPropertyChanged(nameof(PlayerDamage));
-            OnPropertyChanged(nameof(PlayerDefense));
-            OnPropertyChanged(nameof(UpgradePoints));
-            OnPropertyChanged(nameof(PlayerPotions));
-
-            OnPropertyChanged(nameof(PlayerPurseCharges));
-            OnPropertyChanged(nameof(PlayerTorchActive));
-            OnPropertyChanged(nameof(PlayerTorchForNextFloor));
         }
 
         private void GoToNextFloor()
@@ -497,7 +561,6 @@ namespace At_the_Bottom.ViewModels
             Entities.Clear();
 
             Player.Position = generated.PlayerSpawn;
-            PlayerViewModel.RefreshPosition();
 
             Entities.Add(PlayerViewModel);
 
@@ -522,12 +585,6 @@ namespace At_the_Bottom.ViewModels
 
             fogOfWar = new FogOfWar(Level, visibilityRadius);
             UpdateVisibility();
-
-            RefreshPlayerStats();
-
-            OnPropertyChanged(nameof(Level));
-            OnPropertyChanged(nameof(CanvasWidth));
-            OnPropertyChanged(nameof(CanvasHeight));
         }
 
         private void BuyItem(ShopItem item)
@@ -561,8 +618,6 @@ namespace At_the_Bottom.ViewModels
 
                 _ => ""
             };
-
-            RefreshPlayerStats();
         }
 
         private void LeaveShop()
@@ -579,11 +634,6 @@ namespace At_the_Bottom.ViewModels
                 return;
 
             fogOfWar.Update(Player.Position);
-
-            foreach (TileViewModel tileVM in Tiles)
-            {
-                tileVM.RefreshFog();
-            }
 
             foreach (EntityViewModel entityVM in Entities)
             {
@@ -637,7 +687,6 @@ namespace At_the_Bottom.ViewModels
                     "Гоблин попытался украсть золото, но кошелёк оказался заперт!"
                 );
 
-                RefreshPlayerStats();
                 return;
             }
 
@@ -650,8 +699,6 @@ namespace At_the_Bottom.ViewModels
                 );
 
             }
-
-            RefreshPlayerStats();
         }
 
         private void ContinueAfterVictory()
@@ -663,5 +710,91 @@ namespace At_the_Bottom.ViewModels
 
             IsLevelUpOpen = Player.UpgradePoints > 0;
         }
+
+        private bool CanMonsterSeePlayer(Monster monster)
+        {
+            if (fogOfWar == null)
+                return false;
+
+            Position from = monster.Position;
+            Position to = Player.Position;
+
+            int dx = to.X - from.X;
+            int dy = to.Y - from.Y;
+
+            int radius = monster.AggroRadius;
+
+            if (dx * dx + dy * dy > radius * radius)
+                return false;
+
+            return fogOfWar.HasLineOfSight(
+                from.X, from.Y,
+                to.X, to.Y
+            );
+        }
+
+
+        private void MoveMonsters()
+        {
+            if (IsInBattle || IsGameOver)
+                return;
+
+            foreach (var entityVM in Entities)
+            {
+                if (entityVM.Model is not Monster monster)
+                    continue;
+
+                if (monster is Boss || !monster.IsAlive)
+                    continue;
+
+                bool seesPlayer = CanMonsterSeePlayer(monster);
+
+                if (seesPlayer)
+                {
+                    monster.IsAggro = true;
+                    monster.TurnsWithoutSeeingPlayer = 0;
+                    soundService.Play("aggro");
+                }
+                else if (monster.IsAggro)
+                {
+                    monster.TurnsWithoutSeeingPlayer++;
+
+                    if (monster.TurnsWithoutSeeingPlayer >= 3)
+                    {
+                        monster.IsAggro = false;
+                        monster.TurnsWithoutSeeingPlayer = 0;
+                        monster.ChaseTurns = 0;
+                    }
+                }
+
+                if (!monster.IsAggro)
+                    continue;
+
+                monster.ChaseTurns++;
+
+                if (monster.ChaseTurns % 3 == 0)
+                    continue;
+
+                Position? nextStep =
+                    monsterMovementService.FindNextStep(
+                        Level,
+                        monster.Position,
+                        Player.Position,
+                        (x, y) => GetEntityAt(x, y) != null
+                    );
+
+                if (nextStep == null)
+                    continue;
+
+                if (nextStep.Equals(Player.Position))
+                {
+                    StartBattle(monster);
+                    return;
+                }
+
+                monster.Position = nextStep;
+            }
+        }
+
     }
 }

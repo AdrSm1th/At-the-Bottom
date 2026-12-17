@@ -34,39 +34,39 @@
                            FontSize="18"
                            Margin="0,0,20,0" />
 
-                <TextBlock Text="{Binding PlayerHealth,
-                StringFormat='HP: {0}'}"
+                <TextBlock Text="{Binding Player.Health,
+                           StringFormat='HP: {0}'}"
                            Foreground="White" />
 
                 <ProgressBar Width="100"
                              Height="15"
                              Margin="8,0,20,0"
-                             Maximum="{Binding PlayerMaxHealth}"
-                             Value="{Binding PlayerHealth,
-                            Mode=OneWay}" />
+                             Maximum="{Binding Player.MaxHealth}"
+                             Value="{Binding Player.Health,
+                             Mode=OneWay}" />
 
-                <TextBlock Text="{Binding PlayerLevel,
+                <TextBlock Text="{Binding Player.Level,
                     StringFormat='Уровень: {0}'}"
                            Foreground="White"
                            Margin="0,0,20,0" />
 
-                <TextBlock Text="{Binding PlayerExperience,
+                <TextBlock Text="{Binding Player.Experience,
                     StringFormat='XP: {0}'}"
                            Foreground="White" />
 
                 <ProgressBar Width="100"
                              Height="15"
                              Margin="8,0,20,0"
-                             Maximum="{Binding PlayerExperienceToNextLevel}"
-                             Value="{Binding PlayerExperience,
+                             Maximum="{Binding Player.ExperienceToNextLevel}"
+                             Value="{Binding Player.Experience,
                             Mode=OneWay}" />
 
 
-                <TextBlock Text="{Binding PlayerGold,
+                <TextBlock Text="{Binding Player.Gold,
                     StringFormat='Золото: {0}'}"
                            Foreground="Gold" />
 
-                <TextBlock Text="{Binding PlayerPotions,
+                <TextBlock Text="{Binding Player.Potions,
                     StringFormat='Зелья: {0}'}"
                            Foreground="LightGreen"
                            Margin="20,0,0,0" />
@@ -105,11 +105,17 @@
                                   Height="{Binding Size}">
 
                                 <Rectangle Fill="{Binding Type,
-                                     Converter={StaticResource TileTypeToBrush}}" />
+                                Converter={StaticResource TileTypeToBrush}}" />
+
+                                <Image Source="{Binding SpritePath}"
+                                       Stretch="Fill"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                       SnapsToDevicePixels="True" />
 
                                 <Rectangle Fill="Black"
                                            Opacity="{Binding FogOpacity}"
                                            IsHitTestVisible="False" />
+
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

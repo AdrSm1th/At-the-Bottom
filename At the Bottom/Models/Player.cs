@@ -1,18 +1,92 @@
-﻿namespace At_the_Bottom.Models
+﻿using ReactiveUI;
+using System.Reactive.Concurrency;
+using System.Reactive.Linq;
+
+namespace At_the_Bottom.Models
 {
-    public class Player(Position pos) : Entity(pos, '@', "Каэль", 20, 4)
+    public class Player : Entity
     {
-        public int Experience { get; private set; } = 0;
-        public int Gold { get; private set; } = 0;
-        public int Potions { get; private set; } = 2;
-        public int Level { get; private set; } = 1;
-        public int UpgradePoints { get; private set; } = 0;
-        public int ExperienceToNextLevel => Level * 20;
+        public Player(Position pos)
+        : base(pos, '@', "Каэль", 20, 4)
+        {
+            experienceToNextLevel = this
+                .WhenAnyValue(p => p.Level)
+                .Select(level => level * 20)
+                .ToProperty(
+                    this,
+                    p => p.ExperienceToNextLevel,
+                    initialValue: 20,
+                    scheduler: ImmediateScheduler.Instance
+                );
+        }
 
-        public int TheftProtectionCharges { get; private set; } = 0;
+        private readonly ObservableAsPropertyHelper<int>
+            experienceToNextLevel;
+        public int ExperienceToNextLevel =>
+            experienceToNextLevel.Value;
 
-        public bool TorchForNextFloor { get; private set; } = false;
-        public bool TorchActive { get; private set; } = false;
+        private int experience = 0;
+        public int Experience
+        {
+            get => experience;
+            private set => this.RaiseAndSetIfChanged(
+                ref experience, value);
+        }
+
+        private int gold = 0;
+        public int Gold
+        {
+            get => gold;
+            private set => this.RaiseAndSetIfChanged(ref gold, value);
+        }
+
+        private int potions = 2;
+        public int Potions
+        {
+            get => potions;
+            private set => this.RaiseAndSetIfChanged(
+                ref potions, value);
+        }
+
+        private int level = 1;
+        public int Level
+        {
+            get => level;
+            private set => this.RaiseAndSetIfChanged(
+                ref level, value);
+        }
+
+        private int upgradePoints = 0;
+        public int UpgradePoints
+        {
+            get => upgradePoints;
+            private set => this.RaiseAndSetIfChanged(
+                ref upgradePoints, value);
+        }
+
+        private int theftProtectionCharges = 0;
+        public int TheftProtectionCharges
+        {
+            get => theftProtectionCharges;
+            private set => this.RaiseAndSetIfChanged(
+                ref theftProtectionCharges, value);
+        }
+
+        private bool torchForNextFloor;
+        public bool TorchForNextFloor
+        {
+            get => torchForNextFloor;
+            private set => this.RaiseAndSetIfChanged(
+                ref torchForNextFloor, value);
+        }
+
+        private bool torchActive = false;
+        public bool TorchActive
+        {
+            get => torchActive;
+            private set => this.RaiseAndSetIfChanged(
+                ref torchActive, value);
+        }
 
         public const int PotionPrice = 15;
         public const int PursePrice = 20;
