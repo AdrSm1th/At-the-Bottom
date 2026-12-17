@@ -48,6 +48,12 @@ namespace At_the_Bottom.Models
                 ref potions, value);
         }
 
+        public int PotionHealAmount { get; private set; } = 6;
+
+        public int GoldBonusPercent { get; private set; } = 0;
+
+        public int CounterAttackBonus { get; private set; } = 0;
+
         private int level = 1;
         public int Level
         {
@@ -88,9 +94,23 @@ namespace At_the_Bottom.Models
                 ref torchActive, value);
         }
 
+        private int smokeBombs;
+        public int SmokeBombs
+        {
+            get => smokeBombs;
+            private set => this.RaiseAndSetIfChanged(
+                ref smokeBombs, value);
+        }
+
         public const int PotionPrice = 15;
         public const int PursePrice = 20;
         public const int TorchPrice = 10;
+        public const int SmokeBombPrice = 25;
+
+        public int GetGoldReward(int baseGold)
+        {
+            return baseGold + baseGold * GoldBonusPercent / 100;
+        }
 
         public void AddRewards(int experience, int gold)
         {
@@ -105,25 +125,35 @@ namespace At_the_Bottom.Models
             }
         }
 
-        public bool TryUpgrade(UpgradeType type)
+        public bool TryUpgrade(UpgradeType type, int amount)
         {
-            if (UpgradePoints <= 0)
-            { 
+            if (UpgradePoints <= 0 || amount <= 0)
                 return false;
-            }
 
             switch (type)
             {
                 case UpgradeType.Health:
-                    IncreaseMaxHealth(5);
+                    IncreaseMaxHealth(amount);
                     break;
 
                 case UpgradeType.Damage:
-                    IncreaseDamage(1);
+                    IncreaseDamage(amount);
                     break;
 
                 case UpgradeType.Defense:
-                    IncreaseDefense(1);
+                    IncreaseDefense(amount);
+                    break;
+
+                case UpgradeType.Alchemy:
+                    PotionHealAmount += amount;
+                    break;
+
+                case UpgradeType.Luck:
+                    GoldBonusPercent += amount;
+                    break;
+
+                case UpgradeType.CounterAttack:
+                    CounterAttackBonus += amount;
                     break;
 
                 default:
@@ -141,12 +171,20 @@ namespace At_the_Bottom.Models
             if (Potions <= 0 || Health == MaxHealth)
                 return false;
 
-            Heal(6);
+            Heal(PotionHealAmount);
             Potions--;
 
             return true;
         }
 
+        public bool TryUseSmokeBomb()
+        {
+            if (SmokeBombs <= 0)
+                return false;
+
+            SmokeBombs--;
+            return true;
+        }
 
         public bool TryBuy(ShopItem item)
         {
@@ -155,6 +193,7 @@ namespace At_the_Bottom.Models
                 ShopItem.Potion => PotionPrice,
                 ShopItem.LockedPurse => PursePrice,
                 ShopItem.Torch => TorchPrice,
+                ShopItem.SmokeBomb => SmokeBombPrice,
                 _ => -1
             };
 
@@ -178,6 +217,10 @@ namespace At_the_Bottom.Models
 
                 case ShopItem.Torch:
                     TorchForNextFloor = true;
+                    break;
+
+                case ShopItem.SmokeBomb:
+                    SmokeBombs++;
                     break;
             }
 

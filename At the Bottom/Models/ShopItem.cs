@@ -5,6 +5,7 @@ namespace At_the_Bottom.Models
     {
         Potion,
         LockedPurse,
-        Torch
+        Torch,
+        SmokeBomb
     }
 }

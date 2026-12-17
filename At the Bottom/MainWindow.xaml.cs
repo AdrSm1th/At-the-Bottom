@@ -64,6 +64,18 @@ namespace At_the_Bottom
                 return;
             }
 
+            if (e.Key == Key.H)
+            {
+                System.Windows.Input.ICommand command =
+                    vm.UsePotionOnMapCommand;
+
+                if (command.CanExecute(null))
+                    command.Execute(null);
+
+                e.Handled = true;
+                return;
+            }
+
             int dx = 0;
             int dy = 0;
 

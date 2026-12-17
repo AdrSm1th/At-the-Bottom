@@ -56,6 +56,7 @@ namespace At_the_Bottom.ViewModels
         public int ShopPursePrice => Player.PursePrice;
 
         public int ShopTorchPrice => Player.TorchPrice;
+        public int ShopSmokeBombPrice => Player.SmokeBombPrice;
 
         private int goldAtBattleStart;
 
@@ -66,6 +67,14 @@ namespace At_the_Bottom.ViewModels
             private set => this.RaiseAndSetIfChanged(ref isVictoryOpen, value);
         }
 
+        private bool isBattleActionRunning;
+        public bool IsBattleActionRunning
+        {
+            get => isBattleActionRunning;
+            private set => this.RaiseAndSetIfChanged(
+                ref isBattleActionRunning, value);
+        }
+
         private VictoryResult? lastVictory;
         public VictoryResult? LastVictory
         {
@@ -73,17 +82,36 @@ namespace At_the_Bottom.ViewModels
             private set => this.RaiseAndSetIfChanged(ref lastVictory, value);
         }
 
+        private bool isPlayerAttacking;
+
+        public bool IsPlayerAttacking
+        {
+            get => isPlayerAttacking;
+            private set => this.RaiseAndSetIfChanged(
+                ref isPlayerAttacking, value);
+        }
+
+        private bool isEnemyAttacking;
+
+        public bool IsEnemyAttacking
+        {
+            get => isEnemyAttacking;
+            private set => this.RaiseAndSetIfChanged(
+                ref isEnemyAttacking, value);
+        }
+
         public ReactiveCommand<Unit, Unit> AttackCommand { get; }
         public ReactiveCommand<Unit, Unit> DefendCommand { get; }
         public ReactiveCommand<Unit, Unit> UsePotionCommand { get; }
-        public ReactiveCommand<Unit, Unit> UpgradeHealthCommand { get; }
-        public ReactiveCommand<Unit, Unit> UpgradeDamageCommand { get; }
-        public ReactiveCommand<Unit, Unit> UpgradeDefenseCommand { get; }
+        public ReactiveCommand<UpgradeType, Unit> UpgradeCommand { get; }
         public ReactiveCommand<Unit, Unit> BuyPotionCommand { get; }
         public ReactiveCommand<Unit, Unit> BuyPurseCommand { get; }
         public ReactiveCommand<Unit, Unit> BuyTorchCommand { get; }
         public ReactiveCommand<Unit, Unit> LeaveShopCommand { get; }
         public ReactiveCommand<Unit, Unit> ContinueAfterVictoryCommand { get; }
+        public ReactiveCommand<Unit, Unit> UsePotionOnMapCommand { get; }
+        public ReactiveCommand<Unit, Unit> BuySmokeBombCommand { get; }
+        public ReactiveCommand<Unit, Unit> EscapeBattleCommand { get; }
 
         private bool isLevelUpOpen;
         public bool IsLevelUpOpen
@@ -131,7 +159,13 @@ namespace At_the_Bottom.ViewModels
         private readonly BattleService battleService = new();
         private readonly MonsterMovementService monsterMovementService = new();
         private readonly SoundService soundService = new();
+        private readonly UpgradeService upgradeService = new();
+        public ObservableCollection<UpgradeOffer> UpgradeOffers
+        {
+            get;
+        } = new();
 
+        private const int BattleDelay = 450;
         public GameViewModel()
         {
             Level = new Level(24, 15);
@@ -162,16 +196,21 @@ namespace At_the_Bottom.ViewModels
             var canFight = this.WhenAnyValue(
                 x => x.IsInBattle,
                 x => x.CurrentBattle,
-                (inBattle, battle) => inBattle && battle != null
+                x => x.IsBattleActionRunning,
+                (inBattle, battle, running) =>
+                    inBattle && battle != null && !running
             );
 
-            AttackCommand = ReactiveCommand.Create(
-                Attack,
+            AttackCommand = ReactiveCommand.CreateFromTask(
+                () => RunBattleTurnAsync(
+                    Attack,
+                    animateAttack: true
+                ),
                 canFight
             );
 
-            DefendCommand = ReactiveCommand.Create(
-                Defend,
+            DefendCommand = ReactiveCommand.CreateFromTask(
+                () => RunBattleTurnAsync(Defend, true),
                 canFight
             );
 
@@ -190,8 +229,8 @@ namespace At_the_Bottom.ViewModels
                 (fight, potion) => fight && potion
             );
 
-            UsePotionCommand = ReactiveCommand.Create(
-                UsePotion,
+            UsePotionCommand = ReactiveCommand.CreateFromTask(
+                () => RunBattleTurnAsync(UsePotion),
                 canUsePotion
             );
 
@@ -202,21 +241,10 @@ namespace At_the_Bottom.ViewModels
                     (isOpen, points) => isOpen && points > 0
                 );
 
-            UpgradeHealthCommand = ReactiveCommand.Create(
-                () => ApplyUpgrade(UpgradeType.Health),
+            UpgradeCommand = ReactiveCommand.Create<UpgradeType>(
+                ApplyUpgrade,
                 canUpgrade
             );
-
-            UpgradeDamageCommand = ReactiveCommand.Create(
-                () => ApplyUpgrade(UpgradeType.Damage),
-                canUpgrade
-            );
-
-            UpgradeDefenseCommand = ReactiveCommand.Create(
-                () => ApplyUpgrade(UpgradeType.Defense),
-                canUpgrade
-            );
-
 
             var shopOpen = this.WhenAnyValue(x => x.IsShopOpen);
 
@@ -266,6 +294,47 @@ namespace At_the_Bottom.ViewModels
                 ContinueAfterVictory,
                 this.WhenAnyValue(x => x.IsVictoryOpen)
             );
+
+            var canExplore = this.WhenAnyValue(
+                x => x.IsInBattle,
+                x => x.IsGameOver,
+                x => x.IsShopOpen,
+                x => x.IsVictoryOpen,
+                x => x.IsLevelUpOpen,
+                (battle, gameOver, shop, victory, levelUp) =>
+                    !battle && !gameOver &&
+                    !shop && !victory && !levelUp
+            );
+
+            var canUsePotionOnMap = canExplore.CombineLatest(
+                hasUsablePotion,
+                (explore, potion) => explore && potion
+            );
+
+            UsePotionOnMapCommand = ReactiveCommand.Create(
+                UsePotionOnMap,
+                canUsePotionOnMap
+            );
+
+            var canBuySmokeBomb = shopOpen.CombineLatest(
+                playerGold,
+                (open, gold) => open && gold >= ShopSmokeBombPrice
+            );
+
+            BuySmokeBombCommand = ReactiveCommand.Create(
+                () => BuyItem(ShopItem.SmokeBomb),
+                canBuySmokeBomb
+            );
+
+            var canEscape = canFight.CombineLatest(
+                Player.WhenAnyValue(p => p.SmokeBombs),
+                (fight, bombs) => fight && bombs > 0
+            );
+
+            EscapeBattleCommand = ReactiveCommand.Create(
+                EscapeBattle,
+                canEscape
+            );
         }
 
         public bool MovePlayer(int dx, int dy)
@@ -306,6 +375,7 @@ namespace At_the_Bottom.ViewModels
                 return false;
             }
 
+            soundService.Play("step");
             Player.Position = new Position(x, y);
 
             UpdateVisibility();
@@ -327,18 +397,20 @@ namespace At_the_Bottom.ViewModels
             CurrentBattle = null;
         }
 
-        private void Attack()
+        private bool Attack(BattleViewModel battle)
         {
-            if (CurrentBattle == null)
-                return;
+            soundService.Play("attack");
 
-            BattleViewModel battle = CurrentBattle;
+            if (battle.TryBlockAttack())
+            {
+                battle.ConsumeCounterAttack();
+                return true;
+            }
 
             int bonusDamage = battle.CounterAttackReady
-                ? (Player.Damage + 1) / 2
+                ? (Player.Damage + 1) / 2 + Player.CounterAttackBonus
                 : 0;
 
-            // Герой атакует
             int damage = battleService.Attack(
                 battle.Player,
                 battle.Enemy,
@@ -356,52 +428,52 @@ namespace At_the_Bottom.ViewModels
 
             battle.ConsumeCounterAttack();
 
-            if (!battle.Enemy.IsAlive)
-            {
-                WinBattle(battle.Enemy);
-                return;
-            }
-
-            soundService.Play("attack");
-
-            EnemyTurn(battle);
+            return true;
         }
 
-        private void Defend()
+        private bool Defend(BattleViewModel battle)
         {
-            if (CurrentBattle == null)
-            {
-                return;
-            }
-
-            CurrentBattle.AddLog(
+            battle.AddLog(
                 $"{Player.Name} использует защиту."
             );
 
             soundService.Play("defend");
 
-            EnemyTurn(CurrentBattle, true);
+            return true;
         }
 
-        private void UsePotion()
+        private bool UsePotion(BattleViewModel battle)
         {
-            if (!IsInBattle || CurrentBattle == null)
-                return;
-
             int oldHealth = Player.Health;
 
             if (!Player.TryUsePotion())
-                return;
+                return false;
 
             int healed = Player.Health - oldHealth;
 
-            CurrentBattle.AddLog(
+            battle.AddLog(
                 $"{Player.Name} восстанавливает {healed} HP."
             );
 
             soundService.Play("potion");
 
-            EnemyTurn(CurrentBattle);
+            return true;
+        }
+
+        private void UsePotionOnMap()
+        {
+            if (IsInBattle || IsGameOver ||
+                IsShopOpen || IsVictoryOpen ||
+                IsLevelUpOpen || IsBattleActionRunning)
+                return;
+
+            if (!Player.TryUsePotion())
+                return;
+
+            soundService.Play("potion");
+
+            MoveMonsters();
+            UpdateVisibility();
         }
 
         private void EnemyTurn(
@@ -418,10 +490,15 @@ namespace At_the_Bottom.ViewModels
                         int multiplier =
                             battle.CurrentIntent == EnemyIntent.HeavyAttack ? 2 : 1;
 
+                        int rageBonus = battle.IsEnraged
+                            ? battle.Enemy.Damage * multiplier / 2
+                            : 0;
+
                         int damage = battleService.Attack(
                             battle.Enemy,
                             battle.Player,
                             isDefending: playerDefending,
+                            damageBonus: rageBonus,
                             damageMultiplier: multiplier
                         );
 
@@ -448,6 +525,14 @@ namespace At_the_Bottom.ViewModels
                         TryGoblinSteal(battle, playerDefending);
                         break;
                     }
+
+                case EnemyIntent.BoneArmor:
+                    battle.RestoreBoneArmor();
+                    break;
+
+                case EnemyIntent.Heal:
+                    battle.HealBoss();
+                    break;
 
             }
 
@@ -481,6 +566,7 @@ namespace At_the_Bottom.ViewModels
 
         private void WinBattle(Monster enemy)
         {
+            soundService.Play("victory");
             var enemyVM = Entities.FirstOrDefault(
                 e => ReferenceEquals(e.Model, enemy)
             );
@@ -495,9 +581,11 @@ namespace At_the_Bottom.ViewModels
 
             Entities.Remove(enemyVM);
 
+            int rewardGold = Player.GetGoldReward(enemy.GoldReward);
+
             Player.AddRewards(
                 enemy.ExperienceReward,
-                enemy.GoldReward
+                rewardGold
             );
 
             if (enemy is Boss)
@@ -507,7 +595,7 @@ namespace At_the_Bottom.ViewModels
 
             LastVictory = new VictoryResult(
                 enemy.ExperienceReward,
-                enemy.GoldReward,
+                rewardGold,
                 stolenGold
             );
 
@@ -515,13 +603,38 @@ namespace At_the_Bottom.ViewModels
             IsVictoryOpen = true;
         }
 
+        private void ShowNextUpgrade()
+        {
+            UpgradeOffers.Clear();
 
+            if (Player.UpgradePoints <= 0)
+            {
+                IsLevelUpOpen = false;
+                return;
+            }
+
+            foreach (var offer in upgradeService.GenerateOffers())
+            {
+                UpgradeOffers.Add(offer);
+            }
+
+            IsLevelUpOpen = true;
+        }
         private void ApplyUpgrade(UpgradeType type)
         {
-            if (!Player.TryUpgrade(type))
+            if (!IsLevelUpOpen)
                 return;
 
-            IsLevelUpOpen = Player.UpgradePoints > 0;
+            UpgradeOffer? offer = UpgradeOffers
+                .FirstOrDefault(o => o.Type == type);
+
+            if (offer == null)
+                return;
+
+            if (!Player.TryUpgrade(offer.Type, offer.Amount))
+                return;
+
+            ShowNextUpgrade();
         }
 
         private void GoToNextFloor()
@@ -616,6 +729,9 @@ namespace At_the_Bottom.ViewModels
                 ShopItem.Torch =>
                     "Факел куплен! Он пригодится на следующем этаже.",
 
+                ShopItem.SmokeBomb =>
+                    "Куплена дымовая граната!",
+
                 _ => ""
             };
         }
@@ -708,7 +824,7 @@ namespace At_the_Bottom.ViewModels
 
             IsVictoryOpen = false;
 
-            IsLevelUpOpen = Player.UpgradePoints > 0;
+            ShowNextUpgrade();
         }
 
         private bool CanMonsterSeePlayer(Monster monster)
@@ -747,13 +863,20 @@ namespace At_the_Bottom.ViewModels
                 if (monster is Boss || !monster.IsAlive)
                     continue;
 
+                if (monster.AggroCooldown > 0)
+                {
+                    monster.AggroCooldown--;
+                    continue;
+                }
+
                 bool seesPlayer = CanMonsterSeePlayer(monster);
 
                 if (seesPlayer)
                 {
+                    if (!monster.IsAggro)
+                        soundService.Play("aggro");
                     monster.IsAggro = true;
                     monster.TurnsWithoutSeeingPlayer = 0;
-                    soundService.Play("aggro");
                 }
                 else if (monster.IsAggro)
                 {
@@ -796,5 +919,101 @@ namespace At_the_Bottom.ViewModels
             }
         }
 
+        private void EscapeBattle()
+        {
+            if (!IsInBattle || CurrentBattle == null ||
+                IsBattleActionRunning || IsGameOver)
+                return;
+
+            if (!Player.TryUseSmokeBomb())
+                return;
+
+            Monster enemy = CurrentBattle.Enemy;
+
+            enemy.IsAggro = false;
+            enemy.AggroCooldown = 5;
+            enemy.ChaseTurns = 0;
+            enemy.TurnsWithoutSeeingPlayer = 0;
+
+            EndBattle();
+            UpdateVisibility();
+        }
+        private async Task RunBattleTurnAsync(
+            Func<BattleViewModel, bool> playerAction,
+            bool playerDefending = false,
+            bool animateAttack = false)
+        {
+            if (!IsInBattle ||
+                CurrentBattle == null ||
+                IsBattleActionRunning ||
+                IsGameOver)
+                return;
+
+            BattleViewModel battle = CurrentBattle;
+
+            IsBattleActionRunning = true;
+
+            try
+            {
+                // Начинаем анимацию атаки игрока
+                if (animateAttack)
+                {
+                    IsPlayerAttacking = true;
+                    await Task.Delay(120);
+
+                    if (!IsInBattle ||
+                        !ReferenceEquals(CurrentBattle, battle))
+                        return;
+                }
+
+                // Выполняем действие игрока
+                if (!playerAction(battle))
+                    return;
+
+                await Task.Delay(
+                    animateAttack ? 330 : BattleDelay
+                );
+
+                IsPlayerAttacking = false;
+
+                if (!IsInBattle ||
+                    !ReferenceEquals(CurrentBattle, battle))
+                    return;
+
+                // Проверяем победу
+                if (!battle.Enemy.IsAlive)
+                {
+                    WinBattle(battle.Enemy);
+                    return;
+                }
+
+                // Анимация атаки противника
+                bool enemyAttacks =
+                    battle.CurrentIntent == EnemyIntent.NormalAttack ||
+                    battle.CurrentIntent == EnemyIntent.HeavyAttack;
+
+                if (enemyAttacks)
+                {
+                    IsEnemyAttacking = true;
+                    await Task.Delay(120);
+
+                    if (!IsInBattle ||
+                        !ReferenceEquals(CurrentBattle, battle))
+                        return;
+                }
+
+                // Выполняем ход противника
+                EnemyTurn(battle, playerDefending);
+
+                if (enemyAttacks)
+                    await Task.Delay(240);
+            }
+            finally
+            {
+                IsPlayerAttacking = false;
+                IsEnemyAttacking = false;
+                IsBattleActionRunning = false;
+            }
+        }
     }
 }

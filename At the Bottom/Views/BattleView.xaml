@@ -59,7 +59,8 @@
                         <Run Text=" HP" />
                     </TextBlock>
 
-                    <Image Source="{Binding CurrentBattle.PlayerSpritePath}"
+                    <Image x:Name="PlayerSprite"
+                           Source="{Binding CurrentBattle.PlayerSpritePath}"
                            Width="256"
                            Height="256"
                            Stretch="Uniform"
@@ -108,7 +109,8 @@
                         <Run Text=" HP" />
                     </TextBlock>
 
-                    <Image Source="{Binding CurrentBattle.EnemySpritePath}"
+                    <Image x:Name="EnemySprite"
+                           Source="{Binding CurrentBattle.EnemySpritePath}"
                            Width="256"
                            Height="256"
                            Stretch="Uniform"
@@ -143,7 +145,6 @@
                              ScrollViewer.VerticalScrollBarVisibility="Auto" />
 
                 </StackPanel>
-
             </Grid>
         </Viewbox>
 
@@ -174,6 +175,35 @@
                     FontSize="16"
                     Margin="5" />
 
+            <Button Command="{Binding EscapeBattleCommand}"
+                    Width="140"
+                    Height="45"
+                    Margin="5">
+                <TextBlock Text="{Binding Player.SmokeBombs,
+                     StringFormat='Побег ({0})'}" />
+            </Button>
+
         </StackPanel>
+
+        <TextBlock Text="Ход противника..."
+                   Foreground="Orange"
+                   FontSize="18"
+                   HorizontalAlignment="Center"
+                   Margin="0,10">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility"
+                            Value="Hidden" />
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBattleActionRunning}"
+                                     Value="True">
+                            <Setter Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </Grid>
 </UserControl>

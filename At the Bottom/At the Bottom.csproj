@@ -15,6 +15,9 @@
     <None Remove="Assets\Sounds\attack.wav" />
     <None Remove="Assets\Sounds\death.wav" />
     <None Remove="Assets\Sounds\defend.wav" />
+    <None Remove="Assets\Sounds\potion.wav" />
+    <None Remove="Assets\Sounds\step.wav" />
+    <None Remove="Assets\Sounds\victory.wav" />
     <None Remove="Assets\Sprites\boss.png" />
     <None Remove="Assets\Sprites\floor.png" />
     <None Remove="Assets\Sprites\floor_grey.png" />
@@ -51,6 +54,15 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\Sounds\defend.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\potion.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\step.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Sounds\victory.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Resource Include="Assets\Sprites\boss.png" />

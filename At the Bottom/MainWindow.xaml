@@ -51,7 +51,7 @@
                            Margin="0,0,20,0" />
 
                 <TextBlock Text="{Binding Player.Experience,
-                    StringFormat='XP: {0}'}"
+                           StringFormat='XP: {0}'}"
                            Foreground="White" />
 
                 <ProgressBar Width="100"
@@ -59,22 +59,27 @@
                              Margin="8,0,20,0"
                              Maximum="{Binding Player.ExperienceToNextLevel}"
                              Value="{Binding Player.Experience,
-                            Mode=OneWay}" />
+                             Mode=OneWay}" />
 
 
                 <TextBlock Text="{Binding Player.Gold,
-                    StringFormat='Золото: {0}'}"
+                           StringFormat='Золото: {0}'}"
                            Foreground="Gold" />
 
                 <TextBlock Text="{Binding Player.Potions,
-                    StringFormat='Зелья: {0}'}"
+                           StringFormat='Зелья: {0} [H]'}"
                            Foreground="LightGreen"
                            Margin="20,0,0,0" />
 
                 <TextBlock Text="{Binding FloorNumber,
-                   StringFormat='Этаж: {0}'}"
+                           StringFormat='Этаж: {0}'}"
                            Foreground="LightBlue"
                            Margin="20,0,0,0" />
+
+                <TextBlock Text="{Binding Player.SmokeBombs,
+                           StringFormat='Гранаты: {0}'}"
+                           Foreground="White"
+                           Margin="10,0" />
 
             </StackPanel>
         </Border>

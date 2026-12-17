@@ -4,7 +4,7 @@
 
     <Grid Background="#1E1E1E">
 
-        <StackPanel Width="350"
+        <StackPanel Width="400"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
 
@@ -27,20 +27,51 @@
                        TextAlignment="Center"
                        Margin="0,10,0,30"/>
 
-            <Button Content="+5 к максимальному здоровью"
-                    Command="{Binding UpgradeHealthCommand}"
-                    Height="50"
-                    Margin="0,5"/>
+            <ItemsControl ItemsSource="{Binding UpgradeOffers}">
 
-            <Button Content="+1 к урону"
-                    Command="{Binding UpgradeDamageCommand}"
-                    Height="50"
-                    Margin="0,5"/>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.UpgradeCommand,
+                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding Type}"
+                                Height="95"
+                                Margin="0,5"
+                                Foreground="White">
 
-            <Button Content="+1 к защите"
-                    Command="{Binding UpgradeDefenseCommand}"
-                    Height="50"
-                    Margin="0,5"/>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="#292D35"
+                                            BorderBrush="{Binding RarityColor}"
+                                            BorderThickness="2"
+                                            CornerRadius="5">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+
+                            <StackPanel>
+                                <TextBlock Text="{Binding RarityName}"
+                                           Foreground="{Binding RarityColor}"
+                                           TextAlignment="Center"
+                                           FontSize="12" />
+
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="20"
+                                           TextAlignment="Center"
+                                           FontWeight="SemiBold" />
+
+                                <TextBlock Text="{Binding Description}"
+                                           TextAlignment="Center"
+                                           Foreground="LightGray"
+                                           Margin="0,5,0,0" />
+                            </StackPanel>
+                        </Button>
+
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+
+            </ItemsControl>
 
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center"

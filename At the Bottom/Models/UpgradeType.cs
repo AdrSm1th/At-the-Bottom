@@ -4,6 +4,9 @@
     {
         Health,
         Damage,
-        Defense
+        Defense,
+        Alchemy,
+        Luck,
+        CounterAttack
     }
 }

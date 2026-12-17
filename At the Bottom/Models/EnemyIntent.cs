@@ -11,6 +11,8 @@ namespace At_the_Bottom.Models
         NormalAttack,
         HeavyAttack,
         Rest,
-        Steal
+        Steal,
+        BoneArmor,
+        Heal
     }
 }

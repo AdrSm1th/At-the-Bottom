@@ -7,6 +7,7 @@
 
         public bool IsAggro { get; set; } = false;
         public int AggroRadius { get; } = 3;
+        public int AggroCooldown { get; set; }
 
         public int ChaseTurns { get; set; }
         public int TurnsWithoutSeeingPlayer { get; set; }
