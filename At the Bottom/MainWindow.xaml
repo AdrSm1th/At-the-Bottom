@@ -8,7 +8,8 @@
         Width="800"
         PreviewKeyDown="Window_PreviewKeyDown"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="True"
+        WindowStartupLocation="CenterScreen">
 
 
     <Window.Resources>
@@ -16,7 +17,9 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </Window.Resources>
 
-    <Grid Background="Black">
+    <Grid x:Name="GameRoot"
+          Focusable="True"
+          Background="Black">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -316,11 +319,19 @@
                 </Style>
             </Border.Style>
 
-            <TextBlock Text="Конец игры"
-                       FontSize="36"
-                       Foreground="White"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center" />
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock Text="Конец игры"
+                           FontSize="36"
+                           Foreground="White"
+                           HorizontalAlignment="Center" />
+
+                <Button Content="Начать заново"
+                        Click="RestartGame_Click"
+                        FontSize="18"
+                        Padding="24,10"
+                        Margin="0,24,0,0" />
+            </StackPanel>
         </Border>
     </Grid>
 </Window>

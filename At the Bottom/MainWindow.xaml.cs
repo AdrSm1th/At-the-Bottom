@@ -1,6 +1,7 @@
 ﻿using At_the_Bottom.ViewModels;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace At_the_Bottom
 {
@@ -9,7 +10,6 @@ namespace At_the_Bottom
     /// </summary>
     public partial class MainWindow : Window
     {
-        private GameViewModel gameViewModel;
         private bool isFullscreen = false;
 
         private WindowState previousWindowState;
@@ -20,8 +20,23 @@ namespace At_the_Bottom
         {
             InitializeComponent();
 
-            gameViewModel = new GameViewModel();
-            DataContext = gameViewModel;
+            DataContext = new GameViewModel();
+
+            Loaded += (_, _) => ToggleFullscreen();
+        }
+
+        private void RestartGame_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is GameViewModel vm && vm.IsGameOver)
+            {
+                DataContext = new GameViewModel();
+                // После скрытия кнопки возвращаем клавиатурный фокус игровому полю.
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (IsActive)
+                        Keyboard.Focus(GameRoot);
+                }, DispatcherPriority.Input);
+            }
         }
 
         private void ToggleFullscreen()
@@ -79,7 +94,7 @@ namespace At_the_Bottom
             int dx = 0;
             int dy = 0;
 
-            switch(e.Key)
+            switch (e.Key)
             {
                 case Key.W:
                 case Key.Up:
@@ -105,7 +120,7 @@ namespace At_the_Bottom
                     return;
             }
 
-            gameViewModel.MovePlayer(dx, dy);
+            vm.MovePlayer(dx, dy);
             e.Handled = true;
         }
     }
